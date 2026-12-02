@@ -236,6 +236,7 @@ if (app && main) {
     <form id="forma-catalog-form" class="forma-card forma-product-form">
       <label>Название<input name="title" maxlength="160" required value="${esc(r.title||'')}"></label>
       <label>Категория<select name="category">${['Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map(x=>`<option ${(r.category||'Обеды')===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label id="forma-pairs-with-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}">С чем сочетается<textarea name="pairs_with" rows="2" maxlength="500" placeholder="Например: курица, рыба, картофель, паста, овощи, салаты">${esc(r.pairs_with||'')}</textarea><small class="muted">Перечисли продукты и блюда, к которым подходит этот соус.</small></label>
       <label>Фотография блюда
         <input id="forma-recipe-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
         <small class="muted">Выбери фото из галереи или сделай снимок. JPG, PNG или WEBP, до 4 МБ.</small>
@@ -254,6 +255,9 @@ if (app && main) {
       <button class="forma-primary">Сохранить рецепт <span>→</span></button>
     </form>`;
     main.querySelector('#forma-editor-back').onclick=()=>catalogAdminPage();
+    const categorySelect=main.querySelector('[name="category"]');
+    const pairsWithWrap=main.querySelector('#forma-pairs-with-wrap');
+    categorySelect.addEventListener('change',()=>{pairsWithWrap.style.display=categorySelect.value==='Соусы и заправки'?'block':'none';});
     const photoInput=main.querySelector('#forma-recipe-photo-file');
     const photoUrlInput=main.querySelector('[name="image_url"]');
     const photoStatus=main.querySelector('#forma-recipe-photo-status');
@@ -283,7 +287,7 @@ if (app && main) {
     main.querySelector('#forma-catalog-form').onsubmit=async e=>{
       e.preventDefault();const d=new FormData(e.currentTarget);
       const ingredients=String(d.get('ingredients')).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()}});
-      const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
+      const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
       try{const saved=await api('save_catalog_recipe',payload);if(saved?.recipe){const i=state.catalogRecipes.findIndex(x=>x.id===saved.recipe.id);if(i>=0)state.catalogRecipes[i]=saved.recipe;else state.catalogRecipes.unshift(saved.recipe);refreshRecipeCatalog();catalogAdminPage();toast('Рецепт сохранён в каталоге');}}catch(err){toast('Не удалось сохранить. Проверь обязательные поля.');}
     };
   }
