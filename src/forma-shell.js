@@ -155,7 +155,7 @@ if (app && main) {
     recipeFilter='Все'; recipeSearch='';
     main.innerHTML=`<section class="forma-page-intro forma-recipes-intro"><p class="eyebrow">ИДЕИ ДЛЯ ТВОЕГО СТОЛА</p><h1>Рецепты</h1><p class="muted">Вкусная еда, которая вписывается в твой день.</p>${state.isAdmin?`<button class="forma-primary" id="forma-catalog-manage" style="margin-top:12px">Управлять каталогом <span>→</span></button>`:''}</section>
     <label class="forma-recipe-search"><span>⌕</span><input id="forma-recipe-search" type="search" placeholder="Найти блюдо или ингредиент..." autocomplete="off"><button type="button" id="forma-recipe-clear" aria-label="Очистить поиск">×</button></label>
-    <div class="forma-recipe-filters" role="tablist" aria-label="Категории рецептов">${['Все','Завтраки','Обеды','Ужины','Перекусы','Десерты'].map((x,i)=>`<button type="button" role="tab" aria-selected="${i===0}" class="${i===0?'active':''}" data-recipe-filter="${x}">${x}</button>`).join('')}</div>
+    <div class="forma-recipe-filters" role="tablist" aria-label="Категории рецептов">${['Все','Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map((x,i)=>`<button type="button" role="tab" aria-selected="${i===0}" class="${i===0?'active':''}" data-recipe-filter="${x}">${x}</button>`).join('')}</div>
     <div class="forma-recipe-results-head"><span id="forma-recipe-count">${recipeCatalog.length} рецептов</span><span>НА КАЖДЫЙ ДЕНЬ</span></div>
     <div class="forma-cook-grid" id="forma-cook-grid">${recipeCatalog.map(recipeCardHTML).join('')}</div>
     <p class="forma-footnote forma-recipe-note">КБЖУ указано ориентировочно на одну порцию. Фактические значения зависят от продуктов и их веса.</p>`;
@@ -190,9 +190,9 @@ if (app && main) {
     main.querySelector('#forma-recipe-back').onclick=()=>recipesPage();
     main.querySelector('#forma-detail-fav').onclick=()=>{favoriteRecipes.has(r.id)?favoriteRecipes.delete(r.id):favoriteRecipes.add(r.id);storage.setItem('forma-recipe-favorites',JSON.stringify([...favoriteRecipes]));recipeDetail(r.id);};
     main.querySelector('#forma-add-recipe-diary').onclick=async()=>{
-      const type=r.category==='Завтраки'?'Завтрак':r.category==='Ужины'?'Ужин':r.category==='Перекусы'?'Перекус':r.category==='Десерты'?'Десерт':'Обед';
+      const isSauce=r.category==='Соусы и заправки';const type=isSauce?'Перекус':r.category==='Завтраки'?'Завтрак':r.category==='Ужины'?'Ужин':r.category==='Перекусы'?'Перекус':r.category==='Десерты'?'Десерт':'Обед';
       const photo=String(r.image_url||r.image||r.photo_url||'').trim();
-      const item={name:r.title,type,grams:250,kcal:Number(r.kcal||0),p:Number(r.p??r.protein_g??0),f:Number(r.f??r.fat_g??0),c:Number(r.c??r.carbs_g??0),image_url:photo.startsWith('https://')?photo:null,eaten_at:new Date().toISOString(),date:localDate(new Date())};
+      const item={name:r.title,type,grams:isSauce?30:250,kcal:Number(r.kcal||0),p:Number(r.p??r.protein_g??0),f:Number(r.f??r.fat_g??0),c:Number(r.c??r.carbs_g??0),image_url:photo.startsWith('https://')?photo:null,eaten_at:new Date().toISOString(),date:localDate(new Date())};
       const button=main.querySelector('#forma-add-recipe-diary');if(button)button.disabled=true;
       try{
         const saved=await api('save_entry',{food_name:item.name,meal_type:mealTypeToDb(type),grams:item.grams,kcal:item.kcal,protein_g:item.p,fat_g:item.f,carbs_g:item.c,weight_state:'cooked',source:'recipe',image_url:item.image_url,eaten_at:item.eaten_at});
@@ -232,10 +232,10 @@ if (app && main) {
   function catalogEditor(r={}){
     const ing=(r.ingredients||[]).map(x=>Array.isArray(x)?x[0]+' | '+x[1]:x.name+' | '+(x.amount||'')).join('\n');
     const steps=(r.steps||[]).join('\n');
-    main.innerHTML=`<section class="forma-page-intro"><button class="forma-back" id="forma-editor-back">← Каталог</button><p class="eyebrow">FORMA · CONTENT</p><h1>${r.id?'Изменить рецепт':'Новый рецепт'}</h1><p class="muted">Заполни данные блюда. КБЖУ указывай на одну порцию.</p></section>
+    main.innerHTML=`<section class="forma-page-intro"><button class="forma-back" id="forma-editor-back">← Каталог</button><p class="eyebrow">FORMA · CONTENT</p><h1>${r.id?'Изменить рецепт':'Новый рецепт'}</h1><p class="muted">Заполни данные блюда. Для блюд указывай КБЖУ на порцию, для соусов — на 100 г.</p></section>
     <form id="forma-catalog-form" class="forma-card forma-product-form">
       <label>Название<input name="title" maxlength="160" required value="${esc(r.title||'')}"></label>
-      <label>Категория<select name="category">${['Завтраки','Обеды','Ужины','Перекусы','Десерты'].map(x=>`<option ${(r.category||'Обеды')===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>Категория<select name="category">${['Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map(x=>`<option ${(r.category||'Обеды')===x?'selected':''}>${x}</option>`).join('')}</select></label>
       <label>Фотография блюда
         <input id="forma-recipe-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
         <small class="muted">Выбери фото из галереи или сделай снимок. JPG, PNG или WEBP, до 4 МБ.</small>
