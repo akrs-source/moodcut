@@ -196,7 +196,17 @@ if (app && main) {
     const variantSelect=main.querySelector('#forma-recipe-variant');
     let selectedVariant='original';
     const variantData=()=>selectedVariant==='light'&&r.light_version?r.light_version:r;
-    const variantIngredients=()=>variantData().ingredients||r.ingredients||[];
+    const variantIngredients=()=>{
+      const source=variantData().ingredients||r.ingredients||[];
+      return source.flatMap(item=>{
+        const name=Array.isArray(item)?String(item[0]||''):String(item?.name||'');
+        const amount=Array.isArray(item)?String(item[1]||''):String(item?.amount||'');
+        const lines=name.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+        if(lines.length>1)return lines.map(line=>{const p=line.split('|');if(p.length>1)return {name:p[0].trim(),amount:p.slice(1).join('|').trim()};const m=line.match(/^(.+?)\\s*\\(([^()]*)\\)$/);return m?{name:m[1].trim(),amount:m[2].trim()}:{name:line,amount:''};});
+        const parsed=[...name.matchAll(/([^()]+?)\\s*\\(([^()]*)\\)/g)].map(m=>({name:m[1].trim(),amount:m[2].trim()})).filter(x=>x.name);
+        return parsed.length>1?parsed:[{name,amount}];
+      }).filter(x=>x.name);
+    };
     const macrosBox=main.querySelector('#forma-recipe-variant-macros');
     const ingredientList=main.querySelector('#forma-recipe-ingredients-list');
     const renderVariant=()=>{
