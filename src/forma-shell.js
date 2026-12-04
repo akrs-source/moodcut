@@ -280,7 +280,7 @@ if (app && main) {
       <div id="forma-light-version-fields" style="display:${r.light_version?'grid':'none'};gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
         <p class="muted" style="margin:0">Отдельный состав и КБЖУ лайт-версии. Пищевая ценность указывается на 100 г.</p>
         <div class="forma-form-divider">Ингредиенты лайт-версии</div>
-        <label>Каждый с новой строки: продукт | количество<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
+        <label>Ингредиенты можно вводить с новой строки или в формате «Орехи (40 г) Пармезан (50 г)»<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
         <div class="forma-form-divider">КБЖУ лайт-версии</div>
         <div class="forma-nutrient-grid">
           <label>Ккал<input name="light_kcal" type="number" min="0" step="0.1" value="${r.light_version?.kcal??''}"></label>
@@ -334,7 +334,10 @@ if (app && main) {
     main.querySelector('#forma-catalog-form').onsubmit=async e=>{
       e.preventDefault();const d=new FormData(e.currentTarget);
       const ingredients=String(d.get('ingredients')).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()}});
-      const lightIngredients=String(d.get('light_ingredients')||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});
+      const lightRawText=String(d.get('light_ingredients')||'').trim();
+      const lightLines=lightRawText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      let lightIngredients=lightLines.map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});
+      if(lightLines.length===1&&!lightRawText.includes('|')){const parsed=[...lightRawText.matchAll(/([^()]+?)\s*\(([^()]*)\)/g)].map(m=>({name:m[1].trim(),amount:m[2].trim()})).filter(x=>x.name);if(parsed.length>1)lightIngredients=parsed;}
       const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
       if(lightVersion&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
       const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
