@@ -276,9 +276,9 @@ if (app && main) {
       <div class="forma-form-divider">КБЖУ на одну порцию</div><div class="forma-nutrient-grid">
       <label>Ккал<input name="kcal" type="number" min="0" step="0.1" value="${r.kcal||0}"></label><label>Белки<input name="protein_g" type="number" min="0" step="0.1" value="${r.protein_g||0}"></label><label>Жиры<input name="fat_g" type="number" min="0" step="0.1" value="${r.fat_g||0}"></label><label>Углеводы<input name="carbs_g" type="number" min="0" step="0.1" value="${r.carbs_g||0}"></label></div>
       <label>Ингредиенты — каждый с новой строки, формат: продукт | количество<textarea name="ingredients" rows="6" required placeholder="Куриное филе | 150 г&#10;Рис | 50 г">${esc(ing)}</textarea></label>
-      <label><input type="checkbox" name="has_light_version" ${r.light_version?'checked':''}> Добавить лайт-версию этого рецепта</label>
+      <label id="forma-light-version-toggle-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}"><input type="checkbox" name="has_light_version" ${r.light_version && r.category==='Соусы и заправки'?'checked':''}> Добавить лайт-версию этого соуса</label>
       <div id="forma-light-version-fields" style="display:${r.light_version?'grid':'none'};gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
-        <p class="muted" style="margin:0">Отдельный состав и КБЖУ. Для соусов — на 100 г, для остальных блюд — на порцию.</p>
+        <p class="muted" style="margin:0">Отдельный состав и КБЖУ лайт-версии. Пищевая ценность указывается на 100 г.</p>
         <div class="forma-form-divider">Ингредиенты лайт-версии</div>
         <label>Каждый с новой строки: продукт | количество<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\\n'))}</textarea></label>
         <div class="forma-form-divider">КБЖУ лайт-версии</div>
@@ -298,9 +298,12 @@ if (app && main) {
     const categorySelect=main.querySelector('[name="category"]');
     const pairsWithWrap=main.querySelector('#forma-pairs-with-wrap');
     const storageWrap=main.querySelector('#forma-storage-wrap');
-    categorySelect.addEventListener('change',()=>{const isSauce=categorySelect.value==='Соусы и заправки';pairsWithWrap.style.display=isSauce?'block':'none';storageWrap.style.display=isSauce?'block':'none';});
+    const lightToggleWrap=main.querySelector('#forma-light-version-toggle-wrap');
     const lightToggle=main.querySelector('[name="has_light_version"]');
     const lightFields=main.querySelector('#forma-light-version-fields');
+    const syncCategoryFields=()=>{const isSauce=categorySelect.value==='Соусы и заправки';pairsWithWrap.style.display=isSauce?'block':'none';storageWrap.style.display=isSauce?'block':'none';lightToggleWrap.style.display=isSauce?'block':'none';if(!isSauce){lightToggle.checked=false;lightFields.style.display='none';}};
+    categorySelect.addEventListener('change',syncCategoryFields);
+    syncCategoryFields();
     lightToggle?.addEventListener('change',()=>{lightFields.style.display=lightToggle.checked?'grid':'none';});
     const photoInput=main.querySelector('#forma-recipe-photo-file');
     const photoUrlInput=main.querySelector('[name="image_url"]');
@@ -332,8 +335,8 @@ if (app && main) {
       e.preventDefault();const d=new FormData(e.currentTarget);
       const ingredients=String(d.get('ingredients')).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()}});
       const lightIngredients=String(d.get('light_ingredients')||'').split('\\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});
-      const lightVersion=d.has('has_light_version')?{ingredients:lightIngredients,kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
-      if(d.has('has_light_version')&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
+      const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
+      if(lightVersion&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
       const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
       try{const saved=await api('save_catalog_recipe',payload);if(saved?.recipe){const i=state.catalogRecipes.findIndex(x=>x.id===saved.recipe.id);if(i>=0)state.catalogRecipes[i]=saved.recipe;else state.catalogRecipes.unshift(saved.recipe);refreshRecipeCatalog();catalogAdminPage();toast('Рецепт сохранён в каталоге');}}catch(err){toast('Не удалось сохранить. Проверь обязательные поля.');}
     };
