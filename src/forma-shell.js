@@ -291,6 +291,9 @@ if (app && main) {
       <div class="forma-form-divider">КБЖУ на одну порцию</div><div class="forma-nutrient-grid">
       <label>Ккал<input name="kcal" type="number" min="0" step="0.1" value="${r.kcal||0}"></label><label>Белки<input name="protein_g" type="number" min="0" step="0.1" value="${r.protein_g||0}"></label><label>Жиры<input name="fat_g" type="number" min="0" step="0.1" value="${r.fat_g||0}"></label><label>Углеводы<input name="carbs_g" type="number" min="0" step="0.1" value="${r.carbs_g||0}"></label></div>
       <label>Ингредиенты — каждый с новой строки, формат: продукт | количество<textarea name="ingredients" rows="6" required placeholder="Куриное филе | 150 г&#10;Рис | 50 г">${esc(ing)}</textarea></label>
+      <label>Приготовление — каждый шаг с новой строки<textarea name="steps" rows="5" required>${esc(steps)}</textarea></label>
+      </section>
+
       <label id="forma-light-version-toggle-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}"><input type="checkbox" name="has_light_version" ${r.light_version && r.category==='Соусы и заправки'?'checked':''}> Добавить лайт-версию этого соуса</label>
       <div id="forma-light-version-fields" style="display:${r.light_version?'grid':'none'};gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
         <p class="muted" style="margin:0">Отдельный состав и КБЖУ лайт-версии. Пищевая ценность указывается на 100 г.</p>
@@ -307,8 +310,6 @@ if (app && main) {
           <label>Углеводы<input name="light_carbs_g" type="number" min="0" step="0.1" value="${r.light_version?.carbs_g??''}"></label>
         </div>
       </div>
-      <label>Приготовление — каждый шаг с новой строки<textarea name="steps" rows="5" required>${esc(steps)}</textarea></label>
-      </section>
       <label><input type="checkbox" name="is_premium" ${r.is_premium?'checked':''}> Premium-рецепт (пока без ограничения доступа)</label>
       <label><input type="checkbox" name="is_published" ${r.is_published!==false?'checked':''}> Опубликован в каталоге</label>
       <button class="forma-primary">Сохранить рецепт <span>→</span></button>
