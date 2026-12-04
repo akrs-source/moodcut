@@ -212,7 +212,7 @@ if (app && main) {
     const ingredientList=main.querySelector('#forma-recipe-ingredients-list');
     const renderVariant=()=>{
       const v=variantData();
-      if(recipeHero){const variantImage=selectedVariant==='light'?(v.image_url||r.image_url||r.image||''):(r.image_url||r.image||'');if(variantImage)recipeHero.style.setProperty('--recipe-image',`url('${String(variantImage).replace(/'/g,"%27")}')`);}
+      if(recipeHero){const variantImage=String(selectedVariant==='light'?(v.image_url||r.light_version?.image_url||r.image_url||r.image||''):(r.image_url||r.image||'')).trim();if(variantImage){const safeImage=variantImage.replace(/\\/g,'%5C').replace(/"/g,'%22').replace(/'/g,'%27');recipeHero.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,.08),rgba(243,235,228,0) 68%,#f3ebe4 100%),url("${safeImage}")`;}else{recipeHero.style.backgroundImage='';}}
       if(macrosBox)macrosBox.innerHTML=`<div><b>${Number(v.kcal||0)}</b><span>Ккал</span></div><div><b>${Number(v.protein_g??v.p??0)} г</b><span>Белки</span></div><div><b>${Number(v.fat_g??v.f??0)} г</b><span>Жиры</span></div><div><b>${Number(v.carbs_g??v.c??0)} г</b><span>Углеводы</span></div>`;
       const storageText=String(selectedVariant==='light'?(v.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
       const timeText=String(selectedVariant==='light'?(v.prep_time||''):(r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
