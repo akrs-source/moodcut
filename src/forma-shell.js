@@ -212,9 +212,9 @@ if (app && main) {
     const renderVariant=()=>{
       const v=variantData();
       if(macrosBox)macrosBox.innerHTML=`<div><b>${Number(v.kcal||0)}</b><span>Ккал</span></div><div><b>${Number(v.protein_g??v.p??0)} г</b><span>Белки</span></div><div><b>${Number(v.fat_g??v.f??0)} г</b><span>Жиры</span></div><div><b>${Number(v.carbs_g??v.c??0)} г</b><span>Углеводы</span></div>`;
-      const storageText=String(selectedVariant==='light'?(v.storage||r.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
-      const timeText=String(selectedVariant==='light'?(v.prep_time||r.prep_time||r.time||''):(r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
-      const steps=Array.isArray(v.steps)&&v.steps.length?v.steps:(r.steps||[]);const stepsNode=main.querySelector('#forma-recipe-steps');if(stepsNode)stepsNode.innerHTML=steps.map(x=>`<li>${esc(x)}</li>`).join('');
+      const storageText=String(selectedVariant==='light'?(v.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
+      const timeText=String(selectedVariant==='light'?(v.prep_time||''):(r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
+      const steps=selectedVariant==='light'?(Array.isArray(v.steps)?v.steps:[]):(r.steps||[]);const stepsNode=main.querySelector('#forma-recipe-steps');if(stepsNode)stepsNode.innerHTML=steps.map(x=>`<li>${esc(x)}</li>`).join('');
       const items=variantIngredients();
       if(ingredientList)ingredientList.innerHTML=items.map((x,i)=>{const name=Array.isArray(x)?x[0]:x.name,amount=Array.isArray(x)?x[1]:x.amount;return `<label><input type="checkbox" data-recipe-ingredient="${i}"><span>${esc(name)}</span><small>${esc(amount||'')}</small></label>`;}).join('');
       const count=main.querySelector('#forma-recipe-ingredient-count');if(count)count.textContent=items.length+' позиций';
@@ -274,7 +274,6 @@ if (app && main) {
       <label>Название<input name="title" maxlength="160" required value="${esc(r.title||'')}"></label>
       <label>Категория<select name="category">${['Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map(x=>`<option ${(r.category||'Обеды')===x?'selected':''}>${x}</option>`).join('')}</select></label>
       <label id="forma-pairs-with-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}">С чем сочетается<textarea name="pairs_with" rows="2" maxlength="500" placeholder="Например: курица, рыба, картофель, паста, овощи, салаты">${esc(r.pairs_with||'')}</textarea><small class="muted">Перечисли продукты и блюда, к которым подходит этот соус.</small></label>
-      <label id="forma-storage-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}">Хранение<textarea name="storage" rows="2" maxlength="500" placeholder="Например: хранить в закрытой банке в холодильнике до 3 дней">${esc(r.storage||'')}</textarea><small class="muted">Укажи условия и срок хранения соуса.</small></label>
       <label>Фотография блюда
         <input id="forma-recipe-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
         <small class="muted">Выбери фото из галереи или сделай снимок. JPG, PNG или WEBP, до 4 МБ.</small>
@@ -282,7 +281,10 @@ if (app && main) {
         <img id="forma-recipe-photo-preview" src="${esc(r.image_url||'')}" alt="Предпросмотр фото" style="display:${r.image_url?'block':'none'};width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:8px">
         <input name="image_url" type="url" placeholder="Ссылка появится после загрузки фото" value="${esc(r.image_url||'')}">
       </label>
+      <section id="forma-original-version-fields" style="display:grid;gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
+        <div class="forma-form-divider">Оригинальная версия</div>
       <label>Время приготовления<input name="prep_time" value="${esc(r.prep_time||'20 минут')}"></label>
+      <label id="forma-storage-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}">Хранение<textarea name="storage" rows="2" maxlength="500" placeholder="Например: хранить в закрытой банке в холодильнике до 3 дней">${esc(r.storage||'')}</textarea><small class="muted">Укажи условия и срок хранения оригинального соуса.</small></label>
       <label id="forma-secret-wrap" style="display:${r.category==='Соусы и заправки'?'none':'block'}">Секрет рецепта<textarea name="secret" rows="3" maxlength="700" placeholder="Например: добавь щепотку копчёной паприки в конце — она раскроет вкус блюда">${esc(r.secret||'')}</textarea><small class="muted">Авторская хитрость, необычный ингредиент или маленький приём, который делает рецепт особенным.</small></label>
       <label id="forma-error-wrap" style="display:${r.category==='Соусы и заправки'?'none':'block'}">Ошибка<textarea name="error" rows="3" maxlength="700" placeholder="Например: не передерживай в духовке — иначе текстура станет плотной">${esc(r.error||'')}</textarea><small class="muted">Что нельзя делать при приготовлении, чтобы не испортить блюдо.</small></label>
       <label>Количество порций<input name="servings" type="number" min="1" max="50" value="${r.servings||1}"></label>
@@ -306,6 +308,7 @@ if (app && main) {
         </div>
       </div>
       <label>Приготовление — каждый шаг с новой строки<textarea name="steps" rows="5" required>${esc(steps)}</textarea></label>
+      </section>
       <label><input type="checkbox" name="is_premium" ${r.is_premium?'checked':''}> Premium-рецепт (пока без ограничения доступа)</label>
       <label><input type="checkbox" name="is_published" ${r.is_published!==false?'checked':''}> Опубликован в каталоге</label>
       <button class="forma-primary">Сохранить рецепт <span>→</span></button>
