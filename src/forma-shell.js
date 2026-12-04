@@ -296,7 +296,8 @@ if (app && main) {
 
       <label id="forma-light-version-toggle-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}"><input type="checkbox" name="has_light_version" ${r.light_version && r.category==='Соусы и заправки'?'checked':''}> Добавить лайт-версию этого соуса</label>
       <div id="forma-light-version-fields" style="display:${r.light_version?'grid':'none'};gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
-        <p class="muted" style="margin:0">Отдельный состав и КБЖУ лайт-версии. Пищевая ценность указывается на 100 г.</p>
+        <div class="forma-form-divider">Лайт-версия</div>
+        <p class="muted" style="margin:0">Все поля ниже относятся только к лайт-соусу. Пищевая ценность указывается на 100 г.</p>
         <div class="forma-form-divider">Ингредиенты лайт-версии</div>
         <label>Ингредиенты можно вводить с новой строки или в формате «Орехи (40 г) Пармезан (50 г)»<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
         <label>Хранение лайт-версии<textarea name="light_storage" rows="2" maxlength="500" placeholder="Например: хранить в холодильнике до 2 дней">${esc(r.light_version?.storage||'')}</textarea><small class="muted">Если срок такой же, как у оригинала, оставь поле пустым.</small></label>
