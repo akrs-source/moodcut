@@ -186,7 +186,7 @@ if (app && main) {
       <section class="forma-recipe-section"><p class="eyebrow">ПРОСТО И ПОШАГОВО</p><h2>Приготовление</h2><ol class="forma-recipe-steps">${(r.steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
       ${r.secret?'<aside class="forma-recipe-secret"><span class="eyebrow">СЕКРЕТ РЕЦЕПТА</span><p>'+esc(r.secret)+'</p></aside>':''}
       ${r.error?'<aside class="forma-recipe-error"><span class="eyebrow">ОШИБКА</span><p>'+esc(r.error)+'</p></aside>':''}
-      ${r.storage?'<aside class="forma-recipe-storage"><span class="eyebrow">ХРАНЕНИЕ</span><p>'+esc(r.storage)+'</p></aside>':''}
+      <aside class="forma-recipe-storage" id="forma-recipe-storage-box" style="display:${r.storage||r.light_version?.storage?'block':'none'}"><span class="eyebrow">ХРАНЕНИЕ</span><p id="forma-recipe-storage-text">${esc(r.storage||'')}</p></aside>
       <p class="forma-recipe-serving">Пищевая ценность рассчитана на одну порцию.</p></div>
       <div class="forma-recipe-bottom"><button class="forma-primary" id="forma-add-recipe-diary">Добавить в дневник за сегодня <span>→</span></button></div>
     </section>`;
@@ -291,7 +291,8 @@ if (app && main) {
         <p class="muted" style="margin:0">Отдельный состав и КБЖУ лайт-версии. Пищевая ценность указывается на 100 г.</p>
         <div class="forma-form-divider">Ингредиенты лайт-версии</div>
         <label>Ингредиенты можно вводить с новой строки или в формате «Орехи (40 г) Пармезан (50 г)»<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
-        <div class="forma-form-divider">КБЖУ лайт-версии</div>
+        <label>Хранение лайт-версии<textarea name="light_storage" rows="2" maxlength="500" placeholder="Например: хранить в холодильнике до 2 дней">${esc(r.light_version?.storage||'')}</textarea><small class="muted">Если срок такой же, как у оригинала, оставь поле пустым.</small></label>
+         <div class="forma-form-divider">КБЖУ лайт-версии</div>
         <div class="forma-nutrient-grid">
           <label>Ккал<input name="light_kcal" type="number" min="0" step="0.1" value="${r.light_version?.kcal??''}"></label>
           <label>Белки<input name="light_protein_g" type="number" min="0" step="0.1" value="${r.light_version?.protein_g??''}"></label>
@@ -348,7 +349,7 @@ if (app && main) {
       const lightLines=lightRawText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
       let lightIngredients=lightLines.map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});
       if(lightLines.length===1&&!lightRawText.includes('|')){const parsed=[...lightRawText.matchAll(/([^()]+?)\s*\(([^()]*)\)/g)].map(m=>({name:m[1].trim(),amount:m[2].trim()})).filter(x=>x.name);if(parsed.length>1)lightIngredients=parsed;}
-      const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
+      const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,storage:String(d.get('light_storage')||'').trim(),kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
       if(lightVersion&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
       const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
       try{const saved=await api('save_catalog_recipe',payload);if(saved?.recipe){const i=state.catalogRecipes.findIndex(x=>x.id===saved.recipe.id);if(i>=0)state.catalogRecipes[i]=saved.recipe;else state.catalogRecipes.unshift(saved.recipe);refreshRecipeCatalog();catalogAdminPage();toast('Рецепт сохранён в каталоге');}}catch(err){toast('Не удалось сохранить. Проверь обязательные поля.');}
