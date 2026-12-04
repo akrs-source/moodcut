@@ -212,6 +212,7 @@ if (app && main) {
     const renderVariant=()=>{
       const v=variantData();
       if(macrosBox)macrosBox.innerHTML=`<div><b>${Number(v.kcal||0)}</b><span>Ккал</span></div><div><b>${Number(v.protein_g??v.p??0)} г</b><span>Белки</span></div><div><b>${Number(v.fat_g??v.f??0)} г</b><span>Жиры</span></div><div><b>${Number(v.carbs_g??v.c??0)} г</b><span>Углеводы</span></div>`;
+      const storageText=String(selectedVariant==='light'?(v.storage||r.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
       const items=variantIngredients();
       if(ingredientList)ingredientList.innerHTML=items.map((x,i)=>{const name=Array.isArray(x)?x[0]:x.name,amount=Array.isArray(x)?x[1]:x.amount;return `<label><input type="checkbox" data-recipe-ingredient="${i}"><span>${esc(name)}</span><small>${esc(amount||'')}</small></label>`;}).join('');
       const count=main.querySelector('#forma-recipe-ingredient-count');if(count)count.textContent=items.length+' позиций';
