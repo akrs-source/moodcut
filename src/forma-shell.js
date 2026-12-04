@@ -192,6 +192,7 @@ if (app && main) {
     </section>`;
     main.querySelector('#forma-recipe-back').onclick=()=>recipesPage();
     main.querySelector('#forma-detail-fav').onclick=()=>{favoriteRecipes.has(r.id)?favoriteRecipes.delete(r.id):favoriteRecipes.add(r.id);storage.setItem('forma-recipe-favorites',JSON.stringify([...favoriteRecipes]));recipeDetail(r.id);};
+    const recipeHero=main.querySelector('.forma-recipe-detail-hero');
     const isSauce=r.category==='Соусы и заправки';
     const variantSelect=main.querySelector('#forma-recipe-variant');
     let selectedVariant='original';
@@ -211,6 +212,7 @@ if (app && main) {
     const ingredientList=main.querySelector('#forma-recipe-ingredients-list');
     const renderVariant=()=>{
       const v=variantData();
+      if(recipeHero){const variantImage=selectedVariant==='light'?(v.image_url||r.image_url||r.image||''):(r.image_url||r.image||'');if(variantImage)recipeHero.style.setProperty('--recipe-image',`url('${String(variantImage).replace(/'/g,"%27")}')`);}
       if(macrosBox)macrosBox.innerHTML=`<div><b>${Number(v.kcal||0)}</b><span>Ккал</span></div><div><b>${Number(v.protein_g??v.p??0)} г</b><span>Белки</span></div><div><b>${Number(v.fat_g??v.f??0)} г</b><span>Жиры</span></div><div><b>${Number(v.carbs_g??v.c??0)} г</b><span>Углеводы</span></div>`;
       const storageText=String(selectedVariant==='light'?(v.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
       const timeText=String(selectedVariant==='light'?(v.prep_time||''):(r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
@@ -300,6 +302,13 @@ if (app && main) {
         <p class="muted" style="margin:0">Все поля ниже относятся только к лайт-соусу. Пищевая ценность указывается на 100 г.</p>
         <div class="forma-form-divider">Ингредиенты лайт-версии</div>
         <label>Ингредиенты можно вводить с новой строки или в формате «Орехи (40 г) Пармезан (50 г)»<textarea name="light_ingredients" rows="5" placeholder="Греческий йогурт | 50 г&#10;Соевый соус | 25 г">${esc((r.light_version?.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
+        <label>Фотография лайт-версии
+          <input id="forma-light-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <small class="muted">Можно загрузить отдельное фото. Если оставить пустым, будет использоваться фото оригинала.</small>
+          <span id="forma-light-photo-status" class="muted">${r.light_version?.image_url?'Фото лайт-версии уже добавлено.':'Отдельное фото не выбрано.'}</span>
+          <img id="forma-light-photo-preview" src="${esc(r.light_version?.image_url||'')}" alt="Предпросмотр фото лайт-версии" style="display:${r.light_version?.image_url?'block':'none'};width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-top:8px">
+          <input name="light_image_url" type="url" placeholder="Ссылка на фото лайт-версии" value="${esc(r.light_version?.image_url||'')}">
+        </label>
         <label>Хранение лайт-версии<textarea name="light_storage" rows="2" maxlength="500" placeholder="Например: хранить в холодильнике до 2 дней">${esc(r.light_version?.storage||'')}</textarea><small class="muted">Если срок такой же, как у оригинала, оставь поле пустым.</small></label>
         <label>Время приготовления лайт-версии<input name="light_prep_time" maxlength="40" placeholder="Например: 15 минут" value="${esc(r.light_version?.prep_time||'')}"><small class="muted">Оставь пустым, если время такое же, как у оригинала.</small></label>
         <label>Приготовление лайт-версии — каждый шаг с новой строки<textarea name="light_steps" rows="5" placeholder="Оставь пустым, если шаги такие же, как в оригинале">${esc((r.light_version?.steps||[]).join('\n'))}</textarea><small class="muted">Можно указать отдельные шаги или полностью свою инструкцию.</small></label>
@@ -328,6 +337,24 @@ if (app && main) {
     categorySelect.addEventListener('change',syncCategoryFields);
     syncCategoryFields();
     lightToggle?.addEventListener('change',()=>{lightFields.style.display=lightToggle.checked?'grid':'none';});
+    const lightPhotoInput=main.querySelector('#forma-light-photo-file');
+    const lightPhotoUrlInput=main.querySelector('[name="light_image_url"]');
+    const lightPhotoStatus=main.querySelector('#forma-light-photo-status');
+    const lightPhotoPreview=main.querySelector('#forma-light-photo-preview');
+    if(lightPhotoInput)lightPhotoInput.onchange=async()=>{
+      const file=lightPhotoInput.files?.[0];if(!file)return;
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Выбери JPG, PNG или WEBP');lightPhotoInput.value='';return;}
+      if(file.size>4*1024*1024){toast('Фото должно быть не больше 4 МБ');lightPhotoInput.value='';return;}
+      lightPhotoStatus.textContent='Загружаю фото лайт-версии…';lightPhotoInput.disabled=true;
+      try{
+        const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать фото'));reader.readAsDataURL(file);});
+        const uploaded=await api('upload_catalog_image',{mime_type:file.type,base64:String(dataUrl).split(',')[1]||''});
+        if(!uploaded?.image_url)throw new Error('Не получена ссылка на фото');
+        lightPhotoUrlInput.value=uploaded.image_url;lightPhotoPreview.src=uploaded.image_url;lightPhotoPreview.style.display='block';
+        lightPhotoStatus.textContent='Фото лайт-версии загружено. Сохрани рецепт.';toast('Фото лайт-версии загружено');
+      }catch(err){lightPhotoStatus.textContent='Не удалось загрузить фото. Попробуй ещё раз.';toast(err?.message||'Ошибка загрузки фото');}
+      finally{lightPhotoInput.disabled=false;}
+    };
     const photoInput=main.querySelector('#forma-recipe-photo-file');
     const photoUrlInput=main.querySelector('[name="image_url"]');
     const photoStatus=main.querySelector('#forma-recipe-photo-status');
@@ -361,7 +388,7 @@ if (app && main) {
       const lightLines=lightRawText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
       let lightIngredients=lightLines.map(x=>{const p=x.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});
       if(lightLines.length===1&&!lightRawText.includes('|')){const parsed=[...lightRawText.matchAll(/([^()]+?)\s*\(([^()]*)\)/g)].map(m=>({name:m[1].trim(),amount:m[2].trim()})).filter(x=>x.name);if(parsed.length>1)lightIngredients=parsed;}
-      const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,storage:String(d.get('light_storage')||'').trim(),prep_time:String(d.get('light_prep_time')||'').trim(),steps:String(d.get('light_steps')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
+      const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,storage:String(d.get('light_storage')||'').trim(),prep_time:String(d.get('light_prep_time')||'').trim(),steps:String(d.get('light_steps')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),image_url:String(d.get('light_image_url')||'').trim(),kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
       if(lightVersion&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
       const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
       try{const saved=await api('save_catalog_recipe',payload);if(saved?.recipe){const i=state.catalogRecipes.findIndex(x=>x.id===saved.recipe.id);if(i>=0)state.catalogRecipes[i]=saved.recipe;else state.catalogRecipes.unshift(saved.recipe);refreshRecipeCatalog();catalogAdminPage();toast('Рецепт сохранён в каталоге');}}catch(err){toast('Не удалось сохранить. Проверь обязательные поля.');}
