@@ -862,3 +862,192 @@ body{background:linear-gradient(180deg,#eee4db 0%,#f5eee8 54%,#f2e9e1 100%)!impo
 .forma-recipe-storage{margin-top:14px;padding:17px 18px;border:1px solid rgba(126,139,112,.25);border-radius:18px;background:rgba(235,239,226,.72)}.forma-recipe-storage .eyebrow{display:block;margin:0 0 7px;color:#78866b;font:600 9px 'DM Sans',sans-serif;letter-spacing:.14em}.forma-recipe-storage p{margin:0;color:#453f35;font:400 13px/1.6 'DM Sans',sans-serif;white-space:pre-wrap}
 
 .forma-sauce-base-label{margin:10px 0 8px;color:#8f8175;font:600 10px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}.forma-sauce-portion{margin:18px 0 22px;padding:17px;border:1px solid rgba(151,119,91,.2);border-radius:18px;background:rgba(255,250,246,.72)}.forma-sauce-portion>label{display:block;margin-bottom:10px;color:#4a3b31;font:600 13px 'DM Sans',sans-serif}.forma-sauce-portion-input{display:flex;align-items:center;gap:8px}.forma-sauce-portion-input input{width:100%;min-width:0;padding:12px 14px;border:1px solid rgba(120,98,80,.22);border-radius:12px;background:#fffaf6;color:#302720;font:600 18px 'DM Sans',sans-serif}.forma-sauce-portion-input span{color:#8f8175;font:500 14px 'DM Sans',sans-serif}.forma-sauce-portion-hint{margin:8px 0 12px;color:#96877b;font:400 11px/1.5 'DM Sans',sans-serif}.forma-sauce-portion-result{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid rgba(120,98,80,.14);color:#4a3b31;font-family:'DM Sans',sans-serif}.forma-sauce-portion-result span{font-size:10px;color:#8f8175;text-transform:uppercase;letter-spacing:.08em}.forma-sauce-portion-result strong{font-size:18px}.forma-sauce-portion-result small{font-size:12px;color:#76685d}
+
+
+/* FORMA recipe experience — editorial natural wellness refresh */
+.forma-recipes-intro{
+  margin:4px 0 22px!important;
+  padding:24px 21px 22px!important;
+  border:1px solid rgba(126,139,112,.16)!important;
+  border-radius:25px!important;
+  background:linear-gradient(135deg,#eef0e5 0%,#f7f5ed 68%,#e8ecdf 100%)!important;
+  box-shadow:0 12px 30px rgba(62,75,53,.055)!important;
+}
+.forma-recipes-intro .eyebrow{font-size:9px!important;letter-spacing:.18em!important;color:#78866c!important;margin-bottom:12px!important}
+.forma-recipes-intro h1{font:600 47px/0.98 'Cormorant Garamond',Georgia,serif!important;letter-spacing:-.7px!important;color:#30392e!important;margin:0 0 9px!important}
+.forma-recipes-intro>.muted{font-size:12px!important;line-height:1.55!important;color:#778071!important;max-width:260px!important}
+.forma-recipes-intro #forma-catalog-manage{margin-top:16px!important;min-height:42px!important;border-radius:13px!important}
+.forma-recipe-search{
+  height:50px!important;min-height:50px!important;padding:0 15px!important;
+  border:1px solid #e5e8dd!important;border-radius:16px!important;
+  background:#fffdf8!important;box-shadow:0 5px 16px rgba(54,65,46,.035)!important;
+  margin-bottom:15px!important;gap:10px!important;
+}
+.forma-recipe-search>span{font-size:22px!important;color:#7a886f!important}
+.forma-recipe-search input{font:400 12px 'DM Sans',sans-serif!important;color:#30392e!important}
+.forma-recipe-search input::placeholder{color:#a1a797!important}
+.forma-recipe-search>button{color:#87917e!important;font-size:19px!important}
+.forma-recipe-filters{
+  gap:8px!important;padding:2px 0 13px!important;margin-bottom:12px!important;
+  overflow-x:auto!important;scrollbar-width:none!important;
+}
+.forma-recipe-filters::-webkit-scrollbar{display:none}
+.forma-recipe-filters button{
+  flex:0 0 auto!important;padding:9px 14px!important;border:1px solid #e3e7dc!important;
+  border-radius:30px!important;background:#fbfaf5!important;color:#7b8575!important;
+  font:500 10px 'DM Sans',sans-serif!important;letter-spacing:.01em!important;
+}
+.forma-recipe-filters button.active{
+  background:#697b60!important;border-color:#697b60!important;color:#fffdf7!important;
+  box-shadow:0 4px 10px rgba(76,94,67,.16)!important;
+}
+.forma-recipe-results-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  margin:4px 2px 12px!important;color:#354032!important;
+  font:600 12px 'DM Sans',sans-serif!important;
+}
+.forma-recipe-results-head>span:last-child{
+  color:#98a08f!important;font:600 8px 'DM Sans',sans-serif!important;letter-spacing:.16em!important;
+}
+.forma-cook-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.forma-cook-card{
+  position:relative!important;aspect-ratio:.79!important;overflow:hidden!important;
+  border-radius:19px!important;background-color:#e5e6dc!important;
+  box-shadow:0 8px 20px rgba(48,57,43,.09)!important;
+  transform:translateZ(0);
+}
+.forma-cook-card:before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(24,30,22,.03) 24%,rgba(24,30,22,.12) 48%,rgba(24,30,22,.76) 100%);
+  pointer-events:none;
+}
+.forma-cook-fav{
+  z-index:2!important;top:10px!important;right:10px!important;width:34px!important;height:34px!important;
+  border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;
+  background:rgba(255,253,247,.88)!important;color:#59664f!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.1)!important;font-size:17px!important;
+  backdrop-filter:blur(8px)!important;
+}
+.forma-cook-fav.is-favorite{color:#9a6658!important}
+.forma-cook-overlay{
+  position:absolute!important;z-index:1!important;inset:auto 0 0!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  padding:38px 13px 14px!important;background:transparent!important;
+  color:#fff!important;text-align:left!important;
+}
+.forma-cook-overlay>span{
+  color:rgba(255,255,255,.82)!important;font:500 8px 'DM Sans',sans-serif!important;
+  letter-spacing:.12em!important;text-transform:uppercase!important;
+}
+.forma-cook-overlay h2{
+  color:#fff!important;font:600 23px/.98 'Cormorant Garamond',Georgia,serif!important;
+  letter-spacing:-.15px!important;margin:6px 0 5px!important;
+  text-shadow:0 1px 9px rgba(0,0,0,.16)!important;
+}
+.forma-cook-overlay>b{color:rgba(255,255,255,.9)!important;font:500 10px 'DM Sans',sans-serif!important}
+.forma-cook-overlay .forma-tag{margin-top:7px!important;background:rgba(255,255,255,.2)!important;color:white!important}
+.forma-recipe-note{margin:17px 4px 8px!important;color:#92998a!important;font:400 10px/1.5 'DM Sans',sans-serif!important}
+.forma-recipe-detail{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;background:#f5f4eb!important}
+.forma-recipe-detail-hero{
+  height:340px!important;max-height:48vh!important;min-height:260px!important;
+  border-radius:0 0 28px 28px!important;background-color:#e5e6dc!important;
+  background-position:center!important;background-size:cover!important;
+  box-shadow:0 10px 28px rgba(47,56,42,.1)!important;
+}
+.forma-recipe-detail-hero:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,25,18,.2),transparent 30%,rgba(245,244,235,.08) 72%,#f5f4eb 100%);
+}
+.forma-recipe-back,.forma-recipe-detail-hero .detail-fav{
+  z-index:2!important;top:calc(14px + env(safe-area-inset-top))!important;
+  width:40px!important;height:40px!important;border:1px solid rgba(255,255,255,.55)!important;
+  border-radius:50%!important;background:rgba(255,253,248,.9)!important;
+  color:#354032!important;backdrop-filter:blur(10px)!important;
+}
+.forma-recipe-back{left:16px!important}
+.forma-recipe-detail-hero .detail-fav{right:16px!important}
+.forma-recipe-detail-body{
+  position:relative!important;margin:-27px 12px 0!important;padding:25px 20px 22px!important;
+  border:1px solid rgba(224,229,217,.9)!important;border-radius:25px!important;
+  background:#fffdf8!important;box-shadow:0 10px 28px rgba(53,64,47,.055)!important;
+}
+.forma-recipe-detail-body>.eyebrow{
+  color:#839078!important;font-size:9px!important;letter-spacing:.15em!important;margin-bottom:9px!important;
+}
+.forma-recipe-detail-body>h1{
+  color:#30392e!important;font:600 39px/1 'Cormorant Garamond',Georgia,serif!important;
+  letter-spacing:-.5px!important;margin:0 0 17px!important;
+}
+.forma-recipe-detail-body .forma-sauce-portion{
+  border:1px solid #e4e9de!important;border-radius:17px!important;background:#f4f5ee!important;
+  padding:14px!important;margin:14px 0!important;
+}
+.forma-recipe-detail-body .forma-sauce-portion>label{color:#465341!important;font-size:11px!important}
+.forma-recipe-detail-body .forma-sauce-portion select{
+  border:1px solid #dfe5d8!important;border-radius:12px!important;background:#fffdf8!important;
+  color:#43513e!important;font:500 12px 'DM Sans',sans-serif!important;
+}
+.forma-recipe-macros{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+  padding:15px 7px!important;border:1px solid #e7eadf!important;border-radius:17px!important;
+  background:#f4f5ee!important;box-shadow:none!important;
+}
+.forma-recipe-macros>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+.forma-recipe-macros b{color:#394735!important;font:600 18px 'Cormorant Garamond',Georgia,serif!important}
+.forma-recipe-macros span{color:#899283!important;font:500 8px 'DM Sans',sans-serif!important;text-transform:uppercase!important;letter-spacing:.08em!important}
+.forma-recipe-section{margin-top:25px!important}
+.forma-recipe-section .eyebrow{color:#89947f!important;font-size:8px!important;letter-spacing:.16em!important}
+.forma-recipe-section h2{color:#30392e!important;font:600 29px/1 'Cormorant Garamond',Georgia,serif!important;margin:4px 0 13px!important}
+.forma-recipe-ingredients{display:grid!important;gap:7px!important}
+.forma-recipe-ingredients label{
+  min-height:48px!important;padding:10px 12px!important;border:1px solid #e9ece4!important;
+  border-radius:13px!important;background:#fffdf8!important;color:#455040!important;
+  font:500 11px 'DM Sans',sans-serif!important;
+}
+.forma-recipe-ingredients label:has(input:checked){background:#f0f3eb!important;color:#8a9383!important}
+.forma-recipe-ingredients input{accent-color:#718367!important}
+.forma-recipe-ingredients small{color:#8e9888!important;font-size:10px!important}
+.forma-recipe-steps{display:grid!important;gap:9px!important;counter-reset:recipe-step!important}
+.forma-recipe-steps li{
+  border:1px solid #e9ece4!important;border-radius:14px!important;background:#fffdf8!important;
+  color:#50594b!important;font:400 11px/1.6 'DM Sans',sans-serif!important;
+  padding:14px 14px 14px 48px!important;min-height:54px!important;
+}
+.forma-recipe-steps li:before{
+  top:13px!important;left:13px!important;width:24px!important;height:24px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  background:#e9eee3!important;color:#66795d!important;font:600 11px 'DM Sans',sans-serif!important;
+}
+.forma-recipe-storage,.forma-recipe-error,.forma-recipe-secret{
+  border-radius:16px!important;padding:15px 16px!important;margin-top:14px!important;
+}
+.forma-recipe-storage{background:#f0f3eb!important;border-color:#e0e7d9!important}
+.forma-recipe-storage .eyebrow{color:#74856a!important}
+.forma-recipe-storage p{color:#4b5945!important;font-size:11px!important}
+.forma-recipe-serving{color:#92998b!important;font-size:9px!important}
+.forma-recipe-bottom{
+  position:fixed!important;z-index:9!important;left:0!important;right:0!important;bottom:0!important;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,253,248,.94)!important;border-top:1px solid #e5e9df!important;
+  backdrop-filter:blur(18px)!important;
+}
+.forma-recipe-bottom .forma-primary{
+  width:100%!important;min-height:49px!important;border-radius:15px!important;
+  background:#6d8064!important;color:#fffdf8!important;font:600 11px 'DM Sans',sans-serif!important;
+  box-shadow:0 7px 17px rgba(77,96,68,.17)!important;
+}
+.forma-recipe-no-results{
+  grid-column:1/-1!important;padding:35px 18px!important;border:1px solid #e5e9df!important;
+  border-radius:19px!important;background:#fffdf8!important;text-align:center!important;color:#52604c!important;
+}
+@media(max-width:420px){
+  .forma-recipes-intro{padding:21px 18px!important}
+  .forma-recipes-intro h1{font-size:43px!important}
+  .forma-cook-grid{gap:9px!important}
+  .forma-cook-card{aspect-ratio:.76!important;border-radius:17px!important}
+  .forma-cook-overlay{padding:34px 11px 12px!important}
+  .forma-cook-overlay h2{font-size:21px!important}
+  .forma-recipe-detail-hero{height:310px!important}
+  .forma-recipe-detail-body{margin-left:9px!important;margin-right:9px!important;padding:22px 15px!important}
+  .forma-recipe-detail-body>h1{font-size:36px!important}
+}
