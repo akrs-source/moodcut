@@ -878,3 +878,22 @@ body{background:linear-gradient(180deg,#eee4db 0%,#f5eee8 54%,#f2e9e1 100%)!impo
 .forma-weekly-link b{font-size:12px;font-weight:600}
 .forma-weekly-link small{font-size:10px;font-weight:400;color:var(--forma-muted,#887e75)}
 @media(max-width:420px){.forma-home-focus{padding:15px 13px;gap:9px}.forma-home-focus h2{font-size:19px}.forma-home-focus>button{padding:0 10px;font-size:10px}}
+
+
+/* FORMA home — weekly rhythm and today's plan */
+.forma-home-week,.forma-home-plan{margin:0 0 16px;padding:17px 18px;border:1px solid var(--forma-line,#e9dfd5);border-radius:18px;background:rgba(255,250,245,.78)}
+.forma-home-week .forma-section-head,.forma-home-plan .forma-section-head{margin:0 0 13px}
+.forma-home-week .forma-section-head h2,.forma-home-plan .forma-section-head h2{margin:2px 0 0;font:600 21px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--forma-ink,#211d1a)}
+.forma-week-count{font:600 10px 'DM Sans',sans-serif;color:var(--forma-muted,#887e75)}
+.forma-week-dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.forma-week-day{display:grid;justify-items:center;gap:7px;color:var(--forma-muted,#887e75);font:500 9px 'DM Sans',sans-serif}
+.forma-week-day i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--forma-line,#e9dfd5);font:500 10px 'DM Sans',sans-serif;font-style:normal;background:#fffdf9}
+.forma-week-day.is-active i{background:#e8ecdf;border-color:#d8dfcd;color:#53634a;font-weight:700}
+.forma-week-day.is-today>span{color:var(--forma-ink,#211d1a);font-weight:700}
+.forma-home-week>p{margin:12px 0 0;color:var(--forma-muted,#887e75);font:400 10px/1.55 'DM Sans',sans-serif}
+.forma-home-plan-row{display:grid;grid-template-columns:65px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--forma-line,#e9dfd5)}
+.forma-home-plan-row>span{font:500 9px 'DM Sans',sans-serif;color:var(--forma-muted,#887e75)}
+.forma-home-plan-row>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px 'DM Sans',sans-serif;color:var(--forma-ink,#302923)}
+.forma-home-plan-row>small{font:500 9px 'DM Sans',sans-serif;color:var(--forma-muted,#887e75);white-space:nowrap}
+.forma-home-plan-empty{padding:12px;border-radius:12px;background:#f4f0e9;color:var(--forma-muted,#887e75);font:400 10px/1.55 'DM Sans',sans-serif}
+@media(max-width:370px){.forma-home-week,.forma-home-plan{padding:14px 12px}.forma-week-dots{gap:4px}.forma-week-day i{width:29px;height:29px}.forma-home-plan-row{grid-template-columns:56px minmax(0,1fr) auto;gap:5px}}
