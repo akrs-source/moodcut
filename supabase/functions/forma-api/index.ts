@@ -204,12 +204,22 @@ Deno.serve(async (req: Request) => {
       if (!title || !ingredients.length || !steps.length) return json({ error: "recipe_fields_required" }, 400);
       const imageUrl = String(payload.image_url || "").trim();
       if (imageUrl) { try { if (new URL(imageUrl).protocol !== "https:") return json({ error:"invalid_image_url" }, 400); } catch { return json({ error:"invalid_image_url" }, 400); } }
-      const lightRaw = payload.light_version && typeof payload.light_version === "object" ? payload.light_version as Record<string, unknown> : null;
+      const flavorRows = category === "Соусы и заправки" ? [] : arr(payload.flavors,20).map((v: any) => {
+         const flavorIngredients = arr(v?.ingredients,40).map((x: any) => ({ name:String(x?.name || "").trim().slice(0,120), amount:String(x?.amount || "").trim().slice(0,60) })).filter((x: any) => x.name);
+         const flavorSteps = arr(v?.steps,30).map((x: any) => String(x || "").trim().slice(0,700)).filter(Boolean);
+         const flavorImage = String(v?.image_url || "").trim();
+         if (flavorImage) { try { if (new URL(flavorImage).protocol !== "https:") return null; } catch { return null; } }
+         const name = String(v?.name || "").trim().slice(0,80);
+         if (!name || !flavorIngredients.length || !flavorSteps.length) return null;
+         return { name, image_url:flavorImage.slice(0,1000), prep_time:String(v?.prep_time || "").trim().slice(0,40), kcal:numeric(v?.kcal), protein_g:numeric(v?.protein_g), fat_g:numeric(v?.fat_g), carbs_g:numeric(v?.carbs_g), ingredients:flavorIngredients, steps:flavorSteps };
+       });
+       if (Array.isArray(payload.flavors) && flavorRows.length !== payload.flavors.length) return json({ error:"invalid_flavor_variant" }, 400);
+       const lightRaw = payload.light_version && typeof payload.light_version === "object" ? payload.light_version as Record<string, unknown> : null;
       const lightIngredients = lightRaw && Array.isArray(lightRaw.ingredients) ? lightRaw.ingredients.slice(0,40).map((x: any) => ({ name:String(x?.name || "").slice(0,120), amount:String(x?.amount || "").slice(0,60) })).filter((x: any) => x.name) : [];
       const lightImageUrl = String(lightRaw?.image_url || '').trim();
       if (lightImageUrl) { try { if (new URL(lightImageUrl).protocol !== 'https:') return json({ error:'invalid_light_image_url' }, 400); } catch { return json({ error:'invalid_light_image_url' }, 400); } }
       const lightVersion = lightRaw && lightIngredients.length ? { ingredients:lightIngredients, storage:String(lightRaw.storage || '').trim().slice(0,500), prep_time:String(lightRaw.prep_time || '').trim().slice(0,40), steps:Array.isArray(lightRaw.steps) ? lightRaw.steps.slice(0,30).map((x: any) => String(x || '').trim().slice(0,700)).filter(Boolean) : [], image_url:lightImageUrl.slice(0,1000), kcal:numeric(lightRaw.kcal), protein_g:numeric(lightRaw.protein_g), fat_g:numeric(lightRaw.fat_g), carbs_g:numeric(lightRaw.carbs_g) } : null;
-      const record = { title, category, pairs_with:String(payload.pairs_with || '').trim().slice(0,500), storage:String(payload.storage || '').trim().slice(0,500), secret:String(payload.secret || '').trim().slice(0,700), error:String(payload.error || '').trim().slice(0,700), prep_time:String(payload.prep_time || "20 минут").slice(0,40), image_url:imageUrl.slice(0,1000), servings:Math.min(50,Math.max(1,Math.round(numeric(payload.servings || 1)))), kcal:numeric(payload.kcal), protein_g:numeric(payload.protein_g), fat_g:numeric(payload.fat_g), carbs_g:numeric(payload.carbs_g), ingredients, light_version:lightVersion, steps, is_premium:payload.is_premium === true, is_published:payload.is_published !== false, updated_at:new Date().toISOString() };
+      const record = { title, category, pairs_with:String(payload.pairs_with || '').trim().slice(0,500), storage:String(payload.storage || '').trim().slice(0,500), secret:String(payload.secret || '').trim().slice(0,700), error:String(payload.error || '').trim().slice(0,700), prep_time:String(payload.prep_time || "20 минут").slice(0,40), image_url:imageUrl.slice(0,1000), servings:Math.min(50,Math.max(1,Math.round(numeric(payload.servings || 1)))), kcal:numeric(payload.kcal), protein_g:numeric(payload.protein_g), fat_g:numeric(payload.fat_g), carbs_g:numeric(payload.carbs_g), ingredients, flavors:flavorRows, light_version:lightVersion, steps, is_premium:payload.is_premium === true, is_published:payload.is_published !== false, updated_at:new Date().toISOString() };
       const id = String(payload.id || "");
       const rows = id && /^[0-9a-f-]{36}$/i.test(id) ? await db("forma_recipe_catalog", `id=eq.${encodeURIComponent(id)}`, "PATCH", record, "return=representation") : await db("forma_recipe_catalog", "", "POST", record, "return=representation");
       return json({ ok:true, recipe:rows?.[0] || null });
