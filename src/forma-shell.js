@@ -188,7 +188,7 @@ if (app && main) {
   }
   function updateRecipeGrid() {
     const grid=main.querySelector('#forma-cook-grid');if(!grid)return;
-    const list=recipeCatalog.filter(r=>(recipeFilter==='Все'||r.category===recipeFilter)&&( !recipeSearch||[r.title,r.category,...r.ingredients.map(x=>Array.isArray(x)?x.join(' '):(x.name+' '+(x.amount||'')))].join(' ').toLocaleLowerCase('ru').includes(recipeSearch)));
+    const list=recipeCatalog.filter(r=>(recipeFilter==='Все'||r.category===recipeFilter)&&( !recipeSearch||[r.title,r.category,...r.ingredients.map(x=>Array.isArray(x)?x.join(' '):(x.name+' '+(x.amount||''))),...(r.flavors||[]).flatMap(v=>[v.name,...(v.ingredients||[]).map(x=>(x.name||'')+' '+(x.amount||''))])].join(' ').toLocaleLowerCase('ru').includes(recipeSearch)));
     grid.innerHTML=list.map(recipeCardHTML).join('')||'<div class="forma-recipe-no-results"><span>⌕</span><b>Ничего не нашлось</b><p>Попробуй другое название или ингредиент.</p></div>';
     const count=main.querySelector('#forma-recipe-count');if(count)count.textContent=list.length+' '+(list.length===1?'рецепт':list.length<5?'рецепта':'рецептов');
   }
@@ -196,7 +196,7 @@ if (app && main) {
     const r=recipeCatalog.find(x=>String(x.id)===String(id));if(!r)return;activeRecipeId=id;
     main.innerHTML=`<section class="forma-recipe-detail">
       <div class="forma-recipe-detail-hero" style="--recipe-image:url('${r.image}')"><button class="forma-recipe-back" id="forma-recipe-back" aria-label="Назад к рецептам">←</button><button class="forma-cook-fav detail-fav ${favoriteRecipes.has(r.id)?'is-favorite':''}" id="forma-detail-fav" aria-label="В избранное">${favoriteRecipes.has(r.id)?'♥':'♡'}</button></div>
-      <div class="forma-recipe-detail-body"><p class="eyebrow">${r.category.toUpperCase()} · <span id="forma-recipe-time">${String(r.time||r.prep_time||'').toUpperCase()}</span></p><h1>${esc(r.title)}</h1>${r.light_version?'<section class="forma-sauce-portion"><label for="forma-recipe-variant">Вариант рецепта</label><select id="forma-recipe-variant" style="width:100%;padding:12px;border-radius:12px"><option value="original">Оригинал</option><option value="light">Лайт</option></select></section>':''}${r.category==='Соусы и заправки'?'<p class="forma-sauce-base-label">Пищевая ценность на 100 г</p>':''}<div class="forma-recipe-macros" id="forma-recipe-variant-macros"><div><b>${r.kcal}</b><span>Ккал</span></div><div><b>${r.p ?? r.protein_g ?? 0} г</b><span>Белки</span></div><div><b>${r.f ?? r.fat_g ?? 0} г</b><span>Жиры</span></div><div><b>${r.c ?? r.carbs_g ?? 0} г</b><span>Углеводы</span></div></div>${r.category==='Соусы и заправки'?'<section class="forma-sauce-portion"><label for="forma-sauce-grams">Сколько соуса добавили?</label><div class="forma-sauce-portion-input"><input id="forma-sauce-grams" type="number" min="0" max="500" step="1" value="30"><span>г</span></div><p class="forma-sauce-portion-hint">Укажи точный вес — КБЖУ пересчитается автоматически.</p><div id="forma-sauce-portion-macros" class="forma-sauce-portion-result"></div></section>':''}
+      <div class="forma-recipe-detail-body"><p class="eyebrow">${r.category.toUpperCase()} · <span id="forma-recipe-time">${String(r.time||r.prep_time||'').toUpperCase()}</span></p><h1>${esc(r.title)}</h1>${Array.isArray(r.flavors)&&r.flavors.length?'<section class="forma-sauce-portion forma-flavor-switch"><label>Выбери вкус</label><div class="forma-flavor-options" id="forma-flavor-options"></div></section>':''}${r.light_version?'<section class="forma-sauce-portion"><label for="forma-recipe-variant">Вариант рецепта</label><select id="forma-recipe-variant" style="width:100%;padding:12px;border-radius:12px"><option value="original">Оригинал</option><option value="light">Лайт</option></select></section>':''}${r.category==='Соусы и заправки'?'<p class="forma-sauce-base-label">Пищевая ценность на 100 г</p>':''}<div class="forma-recipe-macros" id="forma-recipe-variant-macros"><div><b>${r.kcal}</b><span>Ккал</span></div><div><b>${r.p ?? r.protein_g ?? 0} г</b><span>Белки</span></div><div><b>${r.f ?? r.fat_g ?? 0} г</b><span>Жиры</span></div><div><b>${r.c ?? r.carbs_g ?? 0} г</b><span>Углеводы</span></div></div>${r.category==='Соусы и заправки'?'<section class="forma-sauce-portion"><label for="forma-sauce-grams">Сколько соуса добавили?</label><div class="forma-sauce-portion-input"><input id="forma-sauce-grams" type="number" min="0" max="500" step="1" value="30"><span>г</span></div><p class="forma-sauce-portion-hint">Укажи точный вес — КБЖУ пересчитается автоматически.</p><div id="forma-sauce-portion-macros" class="forma-sauce-portion-result"></div></section>':''}
       <section class="forma-recipe-section"><div class="forma-section-head"><div><p class="eyebrow">ПОДГОТОВЬ ЗАРАНЕЕ</p><h2>Ингредиенты</h2></div><span class="forma-tag" id="forma-recipe-ingredient-count">${r.ingredients.length} позиций</span></div><div class="forma-recipe-ingredients" id="forma-recipe-ingredients-list">${r.ingredients.map((x,i)=>{const name=Array.isArray(x)?x[0]:x.name,amount=Array.isArray(x)?x[1]:x.amount;return `<label><input type="checkbox" data-recipe-ingredient="${i}"><span>${esc(name)}</span><small>${esc(amount||'')}</small></label>`}).join('')}</div></section>
       <section class="forma-recipe-section"><p class="eyebrow">ПРОСТО И ПОШАГОВО</p><h2>Приготовление</h2><ol class="forma-recipe-steps" id="forma-recipe-steps">${(r.steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
       ${r.category!=='Соусы и заправки'&&r.secret?'<aside class="forma-recipe-secret"><span class="eyebrow">СЕКРЕТ РЕЦЕПТА</span><p>'+esc(r.secret)+'</p></aside>':''}
@@ -209,9 +209,13 @@ if (app && main) {
     main.querySelector('#forma-detail-fav').onclick=()=>{favoriteRecipes.has(r.id)?favoriteRecipes.delete(r.id):favoriteRecipes.add(r.id);storage.setItem('forma-recipe-favorites',JSON.stringify([...favoriteRecipes]));recipeDetail(r.id);};
     const recipeHero=main.querySelector('.forma-recipe-detail-hero');
     const isSauce=r.category==='Соусы и заправки';
+    const flavors=!isSauce&&Array.isArray(r.flavors)?r.flavors.filter(x=>x&&x.name):[];
+    let selectedFlavorIndex=0;
+    const flavorData=()=>flavors[selectedFlavorIndex]||null;
+    const flavorOptions=main.querySelector('#forma-flavor-options');
     const variantSelect=main.querySelector('#forma-recipe-variant');
     let selectedVariant='original';
-    const variantData=()=>selectedVariant==='light'&&r.light_version?r.light_version:r;
+    const variantData=()=>selectedVariant==='light'&&r.light_version?r.light_version:(flavorData()||r);
     const variantIngredients=()=>{
       const source=variantData().ingredients||r.ingredients||[];
       return source.flatMap(item=>{
@@ -227,16 +231,18 @@ if (app && main) {
     const ingredientList=main.querySelector('#forma-recipe-ingredients-list');
     const renderVariant=()=>{
       const v=variantData();
-      if(recipeHero){const variantImage=String(selectedVariant==='light'?(v.image_url||r.light_version?.image_url||r.image_url||r.image||''):(r.image_url||r.image||'')).trim();if(variantImage){const safeImage=variantImage.replace(/\\/g,'%5C').replace(/"/g,'%22').replace(/'/g,'%27');recipeHero.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,.08),rgba(243,235,228,0) 68%,#f3ebe4 100%),url("${safeImage}")`;}else{recipeHero.style.backgroundImage='';}}
+      if(recipeHero){const variantImage=String(selectedVariant==='light'?(v.image_url||r.light_version?.image_url||r.image_url||r.image||''):(flavorData()?.image_url||r.image_url||r.image||'')).trim();if(variantImage){const safeImage=variantImage.replace(/\\/g,'%5C').replace(/"/g,'%22').replace(/'/g,'%27');recipeHero.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,.08),rgba(243,235,228,0) 68%,#f3ebe4 100%),url("${safeImage}")`;}else{recipeHero.style.backgroundImage='';}}
       if(macrosBox)macrosBox.innerHTML=`<div><b>${Number(v.kcal||0)}</b><span>Ккал</span></div><div><b>${Number(v.protein_g??v.p??0)} г</b><span>Белки</span></div><div><b>${Number(v.fat_g??v.f??0)} г</b><span>Жиры</span></div><div><b>${Number(v.carbs_g??v.c??0)} г</b><span>Углеводы</span></div>`;
       const storageText=String(selectedVariant==='light'?(v.storage||''):(r.storage||''));const storageBox=main.querySelector('#forma-recipe-storage-box');const storageContent=main.querySelector('#forma-recipe-storage-text');if(storageBox){storageBox.style.display=storageText?'block':'none';if(storageContent)storageContent.textContent=storageText;}
-      const timeText=String(selectedVariant==='light'?(v.prep_time||''):(r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
-      const steps=selectedVariant==='light'?(Array.isArray(v.steps)?v.steps:[]):(r.steps||[]);const stepsNode=main.querySelector('#forma-recipe-steps');if(stepsNode)stepsNode.innerHTML=steps.map(x=>`<li>${esc(x)}</li>`).join('');
+      const timeText=String(selectedVariant==='light'?(v.prep_time||''):(v.prep_time||r.prep_time||r.time||'')).toUpperCase();const timeNode=main.querySelector('#forma-recipe-time');if(timeNode)timeNode.textContent=timeText;
+      const steps=(selectedVariant==='light'||flavorData())?(Array.isArray(v.steps)?v.steps:(r.steps||[])):(r.steps||[]);const stepsNode=main.querySelector('#forma-recipe-steps');if(stepsNode)stepsNode.innerHTML=steps.map(x=>`<li>${esc(x)}</li>`).join('');
       const items=variantIngredients();
       if(ingredientList)ingredientList.innerHTML=items.map((x,i)=>{const name=Array.isArray(x)?x[0]:x.name,amount=Array.isArray(x)?x[1]:x.amount;return `<label><input type="checkbox" data-recipe-ingredient="${i}"><span>${esc(name)}</span><small>${esc(amount||'')}</small></label>`;}).join('');
       const count=main.querySelector('#forma-recipe-ingredient-count');if(count)count.textContent=items.length+' позиций';
+      if(flavorOptions)flavorOptions.querySelectorAll('[data-flavor-index]').forEach(btn=>{const active=Number(btn.dataset.flavorIndex)===selectedFlavorIndex;btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',String(active));});
       updateSaucePortion();
     };
+    if(flavorOptions){flavorOptions.innerHTML=flavors.map((v,i)=>`<button type="button" class="forma-flavor-option ${i===0?'is-active':''}" data-flavor-index="${i}" aria-pressed="${i===0}">${esc(v.name)}</button>`).join('');flavorOptions.addEventListener('click',e=>{const btn=e.target.closest('[data-flavor-index]');if(!btn)return;selectedFlavorIndex=Number(btn.dataset.flavorIndex)||0;renderVariant();});}
     variantSelect?.addEventListener('change',()=>{selectedVariant=variantSelect.value;renderVariant();});
     const sauceGramsInput=main.querySelector('#forma-sauce-grams');
     const saucePortionMacros=main.querySelector('#forma-sauce-portion-macros');
@@ -245,8 +251,8 @@ if (app && main) {
     if(sauceGramsInput){sauceGramsInput.addEventListener('input',updateSaucePortion);updateSaucePortion();}
     main.querySelector('#forma-add-recipe-diary').onclick=async()=>{
       const isSauce=r.category==='Соусы и заправки';const type=isSauce?'Перекус':r.category==='Завтраки'?'Завтрак':r.category==='Ужины'?'Ужин':r.category==='Перекусы'?'Перекус':r.category==='Десерты'?'Десерт':'Обед';
-      const photo=String(r.image_url||r.image||r.photo_url||'').trim();
-      const v=variantData();const grams=isSauce?getSauceGrams():250;const factor=isSauce?grams/100:1;const item={name:r.title+(selectedVariant==='light'?' · Лайт':''),type,grams,kcal:Number(v.kcal||0)*factor,p:Number(v.p??v.protein_g??0)*factor,f:Number(v.f??v.fat_g??0)*factor,c:Number(v.c??v.carbs_g??0)*factor,image_url:photo.startsWith('https://')?photo:null,eaten_at:new Date().toISOString(),date:localDate(new Date())};
+      const photo=String((selectedVariant==='light'?r.light_version?.image_url:flavorData()?.image_url)||r.image_url||r.image||r.photo_url||'').trim();
+      const v=variantData();const grams=isSauce?getSauceGrams():250;const factor=isSauce?grams/100:1;const item={name:r.title+(selectedVariant==='light'?' · Лайт':flavorData()?.name?' · '+flavorData().name:''),type,grams,kcal:Number(v.kcal||0)*factor,p:Number(v.p??v.protein_g??0)*factor,f:Number(v.f??v.fat_g??0)*factor,c:Number(v.c??v.carbs_g??0)*factor,image_url:photo.startsWith('https://')?photo:null,eaten_at:new Date().toISOString(),date:localDate(new Date())};
       const button=main.querySelector('#forma-add-recipe-diary');if(button)button.disabled=true;
       try{
         const saved=await api('save_entry',{food_name:item.name,meal_type:mealTypeToDb(type),grams:item.grams,kcal:item.kcal,protein_g:item.p,fat_g:item.f,carbs_g:item.c,weight_state:'cooked',source:'recipe',image_url:item.image_url,eaten_at:item.eaten_at});
@@ -286,6 +292,20 @@ if (app && main) {
   function catalogEditor(r={}){
     const ing=(r.ingredients||[]).map(x=>Array.isArray(x)?x[0]+' | '+x[1]:x.name+' | '+(x.amount||'')).join('\n');
     const steps=(r.steps||[]).join('\n');
+    let flavorRows=Array.isArray(r.flavors)?r.flavors.map(v=>({...v})):[];
+    const flavorEditorHTML=(v,i)=>`<article data-flavor-card="${i}" class="forma-card" style="margin:10px 0;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Вариант ${i+1}</strong><button type="button" data-remove-flavor="${i}" class="forma-secondary">Удалить</button></div>
+      <label>Название вкуса<input data-flavor-field="name" maxlength="80" required value="${esc(v.name||'')}" placeholder="Например, Шоколадный"></label>
+      <label>Ссылка на фото<input data-flavor-field="image_url" type="url" value="${esc(v.image_url||'')}" placeholder="https://..."></label>
+      <label>Время приготовления<input data-flavor-field="prep_time" maxlength="40" value="${esc(v.prep_time||r.prep_time||'20 минут')}"></label>
+      <div class="forma-form-divider">КБЖУ на порцию</div><div class="forma-nutrient-grid">
+        <label>Ккал<input data-flavor-field="kcal" type="number" min="0" step="0.1" value="${v.kcal??r.kcal??0}"></label>
+        <label>Белки<input data-flavor-field="protein_g" type="number" min="0" step="0.1" value="${v.protein_g??r.protein_g??0}"></label>
+        <label>Жиры<input data-flavor-field="fat_g" type="number" min="0" step="0.1" value="${v.fat_g??r.fat_g??0}"></label>
+        <label>Углеводы<input data-flavor-field="carbs_g" type="number" min="0" step="0.1" value="${v.carbs_g??r.carbs_g??0}"></label></div>
+      <label>Ингредиенты — каждый с новой строки, формат: продукт | количество<textarea data-flavor-field="ingredients" rows="5" required>${esc((v.ingredients||r.ingredients||[]).map(x=>x.name+' | '+(x.amount||'')).join('\n'))}</textarea></label>
+      <label>Приготовление — каждый шаг с новой строки<textarea data-flavor-field="steps" rows="4" required>${esc((v.steps||r.steps||[]).join('\n'))}</textarea></label>
+    </article>`;
     main.innerHTML=`<section class="forma-page-intro"><button class="forma-back" id="forma-editor-back">← Каталог</button><p class="eyebrow">FORMA · CONTENT</p><h1>${r.id?'Изменить рецепт':'Новый рецепт'}</h1><p class="muted">Заполни данные блюда. Для блюд указывай КБЖУ на порцию, для соусов — на 100 г.</p></section>
     <form id="forma-catalog-form" class="forma-card forma-product-form">
       <label>Название<input name="title" maxlength="160" required value="${esc(r.title||'')}"></label>
@@ -309,6 +329,13 @@ if (app && main) {
       <label>Ккал<input name="kcal" type="number" min="0" step="0.1" value="${r.kcal||0}"></label><label>Белки<input name="protein_g" type="number" min="0" step="0.1" value="${r.protein_g||0}"></label><label>Жиры<input name="fat_g" type="number" min="0" step="0.1" value="${r.fat_g||0}"></label><label>Углеводы<input name="carbs_g" type="number" min="0" step="0.1" value="${r.carbs_g||0}"></label></div>
       <label>Ингредиенты — каждый с новой строки, формат: продукт | количество<textarea name="ingredients" rows="6" required placeholder="Куриное филе | 150 г&#10;Рис | 50 г">${esc(ing)}</textarea></label>
       <label>Приготовление — каждый шаг с новой строки<textarea name="steps" rows="5" required>${esc(steps)}</textarea></label>
+      </section>
+
+      <section id="forma-flavors-editor" style="display:${r.category==='Соусы и заправки'?'none':'grid'};gap:12px;padding:14px;border:1px solid var(--forma-border,rgba(128,128,128,.25));border-radius:16px">
+        <div class="forma-form-divider">Вкусы и варианты</div>
+        <p class="muted" style="margin:0">Добавляй разные вкусы в одну карточку. У каждого варианта свои ингредиенты, КБЖУ, фото и приготовление.</p>
+        <div id="forma-flavors-list"></div>
+        <button type="button" class="forma-secondary" id="forma-add-flavor">＋ Добавить вкус</button>
       </section>
 
       <label id="forma-light-version-toggle-wrap" style="display:${r.category==='Соусы и заправки'?'block':'none'}"><input type="checkbox" name="has_light_version" ${r.light_version && r.category==='Соусы и заправки'?'checked':''}> Добавить лайт-версию этого соуса</label>
@@ -348,7 +375,13 @@ if (app && main) {
     const errorWrap=main.querySelector('#forma-error-wrap');
     const lightToggle=main.querySelector('[name="has_light_version"]');
     const lightFields=main.querySelector('#forma-light-version-fields');
-    const syncCategoryFields=()=>{const isSauce=categorySelect.value==='Соусы и заправки';pairsWithWrap.style.display=isSauce?'block':'none';storageWrap.style.display=isSauce?'block':'none';lightToggleWrap.style.display=isSauce?'block':'none';if(secretWrap)secretWrap.style.display=isSauce?'none':'block';if(errorWrap)errorWrap.style.display=isSauce?'none':'block';if(!isSauce){lightToggle.checked=false;lightFields.style.display='none';}};
+    const flavorEditor=main.querySelector('#forma-flavors-editor');
+    const flavorList=main.querySelector('#forma-flavors-list');
+    const renderFlavorEditor=()=>{if(flavorList)flavorList.innerHTML=flavorRows.map(flavorEditorHTML).join('');};
+    renderFlavorEditor();
+    main.querySelector('#forma-add-flavor')?.addEventListener('click',()=>{flavorRows.push({name:'',prep_time:r.prep_time||'20 минут',kcal:r.kcal||0,protein_g:r.protein_g||0,fat_g:r.fat_g||0,carbs_g:r.carbs_g||0,ingredients:[],steps:[]});renderFlavorEditor();});
+    flavorList?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-flavor]');if(!b)return;flavorRows.splice(Number(b.dataset.removeFlavor),1);renderFlavorEditor();});
+    const syncCategoryFields=()=>{const isSauce=categorySelect.value==='Соусы и заправки';pairsWithWrap.style.display=isSauce?'block':'none';storageWrap.style.display=isSauce?'block':'none';lightToggleWrap.style.display=isSauce?'block':'none';if(secretWrap)secretWrap.style.display=isSauce?'none':'block';if(errorWrap)errorWrap.style.display=isSauce?'none':'block';if(!isSauce){lightToggle.checked=false;lightFields.style.display='none';}if(flavorEditor)flavorEditor.style.display=isSauce?'none':'grid';};
     categorySelect.addEventListener('change',syncCategoryFields);
     syncCategoryFields();
     lightToggle?.addEventListener('change',()=>{lightFields.style.display=lightToggle.checked?'grid':'none';});
@@ -405,7 +438,9 @@ if (app && main) {
       if(lightLines.length===1&&!lightRawText.includes('|')){const parsed=[...lightRawText.matchAll(/([^()]+?)\s*\(([^()]*)\)/g)].map(m=>({name:m[1].trim(),amount:m[2].trim()})).filter(x=>x.name);if(parsed.length>1)lightIngredients=parsed;}
       const lightVersion=d.get('category')==='Соусы и заправки'&&d.has('has_light_version')?{ingredients:lightIngredients,storage:String(d.get('light_storage')||'').trim(),prep_time:String(d.get('light_prep_time')||'').trim(),steps:String(d.get('light_steps')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),image_url:String(d.get('light_image_url')||'').trim(),kcal:Number(d.get('light_kcal')||0),protein_g:Number(d.get('light_protein_g')||0),fat_g:Number(d.get('light_fat_g')||0),carbs_g:Number(d.get('light_carbs_g')||0)}:null;
       if(lightVersion&&!lightIngredients.length){toast('Добавь ингредиенты лайт-версии');return;}
-      const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
+      const flavors=[...main.querySelectorAll('[data-flavor-card]')].map(card=>{const get=n=>card.querySelector('[data-flavor-field="'+n+'"]')?.value??'';const parseLines=n=>String(get(n)).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const ingredients=parseLines('ingredients').map(line=>{const p=line.split('|');return {name:p[0].trim(),amount:(p.slice(1).join('|')||'').trim()};});return {name:String(get('name')).trim(),image_url:String(get('image_url')).trim(),prep_time:String(get('prep_time')).trim(),kcal:Number(get('kcal')||0),protein_g:Number(get('protein_g')||0),fat_g:Number(get('fat_g')||0),carbs_g:Number(get('carbs_g')||0),ingredients,steps:parseLines('steps')};});
+       if(d.get('category')!=='Соусы и заправки'&&flavors.some(v=>!v.name||!v.ingredients.length||!v.steps.length)){toast('Заполни название, ингредиенты и приготовление каждого вкуса');return;}
+       const payload={id:r.id||undefined,title:String(d.get('title')).trim(),category:d.get('category'),flavors:d.get('category')==='Соусы и заправки'?[]:flavors,pairs_with:String(d.get('pairs_with')||'').trim(),storage:String(d.get('storage')||'').trim(),secret:String(d.get('secret')||'').trim(),error:String(d.get('error')||'').trim(),image_url:d.get('image_url'),prep_time:d.get('prep_time'),servings:Number(d.get('servings')||1),kcal:Number(d.get('kcal')||0),protein_g:Number(d.get('protein_g')||0),fat_g:Number(d.get('fat_g')||0),carbs_g:Number(d.get('carbs_g')||0),ingredients,light_version:lightVersion,steps:String(d.get('steps')).split('\n').map(x=>x.trim()).filter(Boolean),is_premium:d.has('is_premium'),is_published:d.has('is_published')};
       try{const saved=await api('save_catalog_recipe',payload);if(saved?.recipe){const i=state.catalogRecipes.findIndex(x=>x.id===saved.recipe.id);if(i>=0)state.catalogRecipes[i]=saved.recipe;else state.catalogRecipes.unshift(saved.recipe);refreshRecipeCatalog();catalogAdminPage();toast('Рецепт сохранён в каталоге');}}catch(err){toast('Не удалось сохранить. Проверь обязательные поля.');}
     };
   }
