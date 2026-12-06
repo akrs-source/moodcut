@@ -897,3 +897,8 @@ body{background:linear-gradient(180deg,#eee4db 0%,#f5eee8 54%,#f2e9e1 100%)!impo
 .forma-home-plan-row>small{font:500 9px 'DM Sans',sans-serif;color:var(--forma-muted,#887e75);white-space:nowrap}
 .forma-home-plan-empty{padding:12px;border-radius:12px;background:#f4f0e9;color:var(--forma-muted,#887e75);font:400 10px/1.55 'DM Sans',sans-serif}
 @media(max-width:370px){.forma-home-week,.forma-home-plan{padding:14px 12px}.forma-week-dots{gap:4px}.forma-week-day i{width:29px;height:29px}.forma-home-plan-row{grid-template-columns:56px minmax(0,1fr) auto;gap:5px}}
+
+/* Recipe flavor switch */
+.forma-flavor-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.forma-flavor-option{appearance:none;border:1px solid var(--forma-line,#e8dfd4);background:transparent;color:var(--forma-ink,#302a25);border-radius:999px;padding:10px 15px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.forma-flavor-option.is-active{background:var(--forma-ink,#302a25);border-color:var(--forma-ink,#302a25);color:#fff}
