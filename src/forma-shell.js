@@ -158,7 +158,7 @@ if (app && main) {
   // Встроенные демо-рецепты отключены: каталог наполняется только рецептами администратора.
   const defaultRecipeCatalog = [];
   let recipeCatalog = [];
-  let recipeFilter = 'Все', recipeSearch = '', activeRecipeId = null;
+  let recipeFilter = 'Все', recipeSearch = '', activeRecipeId = null, recipeListReturnState = null;
   const favoriteRecipes = new Set(readJSON('forma-recipe-favorites', []));
   function recipeCardHTML(r) {
     return `<article class="forma-cook-card" data-recipe-open="${r.id}" role="button" tabindex="0" aria-label="Открыть рецепт ${esc(r.title)}" style="--recipe-image:url('${r.image}')">
@@ -166,8 +166,8 @@ if (app && main) {
       <div class="forma-cook-overlay"><span>${r.category} · ${r.time}</span><h2>${esc(r.title||r.name||r.recipe_name||"Без названия")}</h2><b>${r.kcal} ккал</b>${r.is_premium?'<small class="forma-tag">PREMIUM</small>':''}</div>
     </article>`;
   }
-  function recipesPage() {
-    recipeFilter='Все'; recipeSearch='';
+  function recipesPage(restore=false) {
+    if(!restore){recipeFilter='Все';recipeSearch='';}
     main.innerHTML=`<section class="forma-page-intro forma-recipes-intro"><p class="eyebrow">ИДЕИ ДЛЯ ТВОЕГО СТОЛА</p><h1>Рецепты</h1><p class="muted">Вкусная еда, которая вписывается в твой день.</p>${state.isAdmin?`<button class="forma-primary" id="forma-catalog-manage" style="margin-top:12px">Управлять каталогом <span>→</span></button>`:''}</section>
     <label class="forma-recipe-search"><span>⌕</span><input id="forma-recipe-search" type="search" placeholder="Найти блюдо или ингредиент..." autocomplete="off"><button type="button" id="forma-recipe-clear" aria-label="Очистить поиск">×</button></label>
     <div class="forma-recipe-filters" role="tablist" aria-label="Категории рецептов">${['Все','Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map((x,i)=>`<button type="button" role="tab" aria-selected="${i===0}" class="${i===0?'active':''}" data-recipe-filter="${x}">${x}</button>`).join('')}</div>
@@ -175,8 +175,9 @@ if (app && main) {
     <div class="forma-cook-grid" id="forma-cook-grid">${recipeCatalog.map(recipeCardHTML).join('')}</div>
     <p class="forma-footnote forma-recipe-note">КБЖУ указано ориентировочно на одну порцию. Фактические значения зависят от продуктов и их веса.</p>`;
     bindPage();
-    const manage=main.querySelector('#forma-catalog-manage');if(manage)manage.onclick=()=>catalogAdminPage();
     const search=main.querySelector('#forma-recipe-search');
+    if(restore&&recipeListReturnState){search.value=recipeListReturnState.search||'';recipeSearch=recipeListReturnState.search||'';recipeFilter=recipeListReturnState.filter||'Все';main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x.dataset.recipeFilter===recipeFilter;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();requestAnimationFrame(()=>window.scrollTo(0,recipeListReturnState.scrollY||0));recipeListReturnState=null;}
+    const manage=main.querySelector('#forma-catalog-manage');if(manage)manage.onclick=()=>catalogAdminPage();
     search.addEventListener('input',()=>{recipeSearch=search.value.trim().toLocaleLowerCase('ru');updateRecipeGrid();});
     main.querySelector('#forma-recipe-clear').addEventListener('click',()=>{search.value='';recipeSearch='';updateRecipeGrid();search.focus();});
     main.querySelectorAll('[data-recipe-filter]').forEach(b=>b.addEventListener('click',()=>{recipeFilter=b.dataset.recipeFilter;main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();}));
@@ -194,6 +195,7 @@ if (app && main) {
   }
   function recipeDetail(id) {
     const r=recipeCatalog.find(x=>String(x.id)===String(id));if(!r)return;activeRecipeId=id;
+    if(!recipeListReturnState)recipeListReturnState={scrollY:window.scrollY||document.documentElement.scrollTop||0,search:recipeSearch,filter:recipeFilter};
     main.innerHTML=`<section class="forma-recipe-detail">
       <div class="forma-recipe-detail-hero" style="--recipe-image:url('${r.image}')"><button class="forma-recipe-back" id="forma-recipe-back" aria-label="Назад к рецептам">←</button><button class="forma-cook-fav detail-fav ${favoriteRecipes.has(r.id)?'is-favorite':''}" id="forma-detail-fav" aria-label="В избранное">${favoriteRecipes.has(r.id)?'♥':'♡'}</button></div>
       <div class="forma-recipe-detail-body"><p class="eyebrow">${r.category.toUpperCase()} · <span id="forma-recipe-time">${String(r.time||r.prep_time||'').toUpperCase()}</span></p><h1>${esc(r.title)}</h1>${Array.isArray(r.flavors)&&r.flavors.length?'<section class="forma-sauce-portion forma-flavor-switch"><label>Выбери вкус</label><div class="forma-flavor-options" id="forma-flavor-options"></div></section>':''}${r.light_version?'<section class="forma-sauce-portion"><label for="forma-recipe-variant">Вариант рецепта</label><select id="forma-recipe-variant" style="width:100%;padding:12px;border-radius:12px"><option value="original">Оригинал</option><option value="light">Лайт</option></select></section>':''}${r.category==='Соусы и заправки'?'<p class="forma-sauce-base-label">Пищевая ценность на 100 г</p>':''}<div class="forma-recipe-macros" id="forma-recipe-variant-macros"><div><b>${r.kcal}</b><span>Ккал</span></div><div><b>${r.p ?? r.protein_g ?? 0} г</b><span>Белки</span></div><div><b>${r.f ?? r.fat_g ?? 0} г</b><span>Жиры</span></div><div><b>${r.c ?? r.carbs_g ?? 0} г</b><span>Углеводы</span></div></div>${r.category==='Соусы и заправки'?'<section class="forma-sauce-portion"><label for="forma-sauce-grams">Сколько соуса добавили?</label><div class="forma-sauce-portion-input"><input id="forma-sauce-grams" type="number" min="0" max="500" step="1" value="30"><span>г</span></div><p class="forma-sauce-portion-hint">Укажи точный вес — КБЖУ пересчитается автоматически.</p><div id="forma-sauce-portion-macros" class="forma-sauce-portion-result"></div></section>':''}
@@ -205,7 +207,8 @@ if (app && main) {
       <p class="forma-recipe-serving">Пищевая ценность рассчитана на одну порцию.</p></div>
       <div class="forma-recipe-bottom"><button class="forma-primary" id="forma-add-recipe-diary">Добавить в дневник за сегодня <span>→</span></button></div>
     </section>`;
-    main.querySelector('#forma-recipe-back').onclick=()=>recipesPage();
+    main.querySelector('#forma-recipe-back').onclick=()=>recipesPage(true);
+    requestAnimationFrame(()=>window.scrollTo(0,0));
     main.querySelector('#forma-detail-fav').onclick=()=>{favoriteRecipes.has(r.id)?favoriteRecipes.delete(r.id):favoriteRecipes.add(r.id);storage.setItem('forma-recipe-favorites',JSON.stringify([...favoriteRecipes]));recipeDetail(r.id);};
     const recipeHero=main.querySelector('.forma-recipe-detail-hero');
     const isSauce=r.category==='Соусы и заправки';
