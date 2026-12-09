@@ -176,7 +176,7 @@ if (app && main) {
     <p class="forma-footnote forma-recipe-note">КБЖУ указано ориентировочно на одну порцию. Фактические значения зависят от продуктов и их веса.</p>`;
     bindPage();
     const search=main.querySelector('#forma-recipe-search');
-    if(restore&&recipeListReturnState){search.value=recipeListReturnState.search||'';recipeSearch=recipeListReturnState.search||'';recipeFilter=recipeListReturnState.filter||'Все';main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x.dataset.recipeFilter===recipeFilter;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();requestAnimationFrame(()=>window.scrollTo(0,recipeListReturnState.scrollY||0));recipeListReturnState=null;}
+    if(restore&&recipeListReturnState){search.value=recipeListReturnState.search||'';recipeSearch=recipeListReturnState.search||'';recipeFilter=recipeListReturnState.filter||'Все';main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x.dataset.recipeFilter===recipeFilter;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();const restoreY=recipeListReturnState.scrollY||0;requestAnimationFrame(()=>window.scrollTo(0,restoreY));recipeListReturnState=null;}
     const manage=main.querySelector('#forma-catalog-manage');if(manage)manage.onclick=()=>catalogAdminPage();
     search.addEventListener('input',()=>{recipeSearch=search.value.trim().toLocaleLowerCase('ru');updateRecipeGrid();});
     main.querySelector('#forma-recipe-clear').addEventListener('click',()=>{search.value='';recipeSearch='';updateRecipeGrid();search.focus();});
