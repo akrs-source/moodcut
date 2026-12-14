@@ -968,3 +968,48 @@ body{background:linear-gradient(180deg,#eee4db 0%,#f5eee8 54%,#f2e9e1 100%)!impo
 .forma-profile-tile>small{font-size:9px;line-height:1.35}
 .forma-profile-tile>i{right:12px;top:12px;font-size:20px}
 @media(max-width:370px){.forma-profile-tile{min-height:104px;padding:10px 11px}.forma-profile-tile-icon{font-size:21px;margin-bottom:7px}.forma-profile-tile>b{font-size:11px}}
+
+
+/* FORMA progress — editorial overview */
+.forma-progress-hero{margin:-18px -16px 22px;padding:25px 21px 20px;border-radius:0 0 25px 25px;background:radial-gradient(ellipse at 88% 18%,rgba(225,224,195,.18),transparent 34%),linear-gradient(140deg,#303323 0%,#4c503a 58%,#68694f 100%);color:#f8f4eb}
+.forma-progress-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.forma-progress-hero .eyebrow{margin:0 0 8px;color:#c9c8b7;font-size:8px;letter-spacing:1.8px}
+.forma-progress-hero h1{margin:0;font:400 34px/1 Georgia,serif;color:#fffaf0}
+.forma-progress-hero-top p:not(.eyebrow){margin:8px 0 0;color:#d4d1c4;font:400 11px/1.5 'DM Sans',sans-serif;max-width:235px}
+.forma-progress-hero-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid rgba(255,255,255,.25);border-radius:50%;font:italic 25px Georgia,serif;color:#e9e5d7}
+.forma-progress-weight{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:17px 18px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.075)}
+.forma-progress-weight>div:first-child{display:grid;gap:6px}
+.forma-progress-weight span{font:600 8px 'DM Sans',sans-serif;letter-spacing:1.5px;color:#d0cebf}
+.forma-progress-weight strong{font:400 34px/1 Georgia,serif;color:#fffaf0}
+.forma-progress-weight strong i{font:400 15px 'DM Sans',sans-serif;font-style:normal}
+.forma-progress-weight small{font:400 10px 'DM Sans',sans-serif;color:#d9d7c9}
+.forma-progress-weight-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#e8e7d8;color:#596047;font:400 27px Georgia,serif}
+.forma-progress-startline{display:flex;justify-content:space-between;gap:10px;margin-top:13px;color:#d0cebf;font:400 9px 'DM Sans',sans-serif}
+.forma-progress-section{margin:0 0 20px}
+.forma-progress-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 1px 12px}
+.forma-progress-section-head .eyebrow{margin:0 0 4px;color:#8a8b70;font-size:8px;letter-spacing:1.5px}
+.forma-progress-section-head h2{margin:0;color:#302d24;font:500 24px/1 Georgia,serif}
+.forma-progress-section-head>span{font:400 9px 'DM Sans',sans-serif;color:#91887d}
+.forma-progress-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.forma-progress-overview-card{position:relative;display:flex;min-width:0;min-height:164px;flex-direction:column;align-items:flex-start;padding:15px 14px;border:1px solid #e8e0d5;border-radius:19px;background:#fbf8f2;text-align:left;color:#302d24}
+.forma-progress-card-icon{display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:50%;background:#e9eadf;color:#687052;font:400 21px Georgia,serif}
+.forma-progress-overview-card>small{font:600 8px 'DM Sans',sans-serif;letter-spacing:1.5px;color:#8a8874}
+.forma-progress-overview-card>strong{margin-top:5px;font:500 20px/1.1 Georgia,serif;color:#343529}
+.forma-progress-overview-card>em{min-height:28px;margin-top:6px;font:400 9px/1.4 'DM Sans',sans-serif;font-style:normal;color:#898278}
+.forma-progress-overview-card>i{margin-top:auto;padding-top:10px;font:500 9px 'DM Sans',sans-serif;font-style:normal;color:#777b5b}
+.forma-progress-week{margin:0 0 15px;padding:17px 17px 15px;border:1px solid #e8e0d5;border-radius:19px;background:#f8f5ee}
+.forma-progress-week .forma-progress-section-head{align-items:center;margin-bottom:14px}
+.forma-progress-week .forma-progress-section-head>strong{font:500 18px Georgia,serif;color:#5e6649}
+.forma-progress-week .forma-progress-section-head>strong small{font:400 9px 'DM Sans',sans-serif;color:#8b877a}
+.forma-progress-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.forma-progress-week-days>div{display:grid;justify-items:center;gap:7px;color:#918b7f;font:500 8px 'DM Sans',sans-serif}
+.forma-progress-week-days i{display:grid;place-items:center;width:31px;height:31px;border:1px solid #e7e0d6;border-radius:50%;background:#fffdf9;font:500 10px 'DM Sans',sans-serif;font-style:normal}
+.forma-progress-week-days .is-active i{border-color:#d6ddc9;background:#e6eadc;color:#5b674d;font-weight:700}
+.forma-progress-week>p{margin:13px 0 12px;color:#898276;font:400 10px/1.55 'DM Sans',sans-serif}
+.forma-progress-week>button{padding:0;border:0;background:transparent;color:#687052;font:600 10px 'DM Sans',sans-serif}
+.forma-progress-week>button span{margin-left:5px}
+.forma-progress-note{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:15px 16px;border-radius:17px;background:#e9eadf;color:#505640}
+.forma-progress-note>span{font:400 22px Georgia,serif}
+.forma-progress-note b{font:500 15px Georgia,serif}
+.forma-progress-note p{margin:5px 0 0;color:#737665;font:400 10px/1.55 'DM Sans',sans-serif}
+@media(max-width:370px){.forma-progress-hero{margin-left:-12px;margin-right:-12px;padding:22px 16px 18px}.forma-progress-hero h1{font-size:31px}.forma-progress-overview-card{min-height:153px;padding:13px 11px}.forma-progress-overview-card>strong{font-size:18px}.forma-progress-week{padding:14px 12px}.forma-progress-week-days{gap:3px}.forma-progress-week-days i{width:28px;height:28px}}
