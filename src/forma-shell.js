@@ -161,23 +161,30 @@ if (app && main) {
   let recipeFilter = 'Все', recipeSearch = '', activeRecipeId = null, recipeListReturnState = null;
   const favoriteRecipes = new Set(readJSON('forma-recipe-favorites', []));
   function recipeCardHTML(r) {
-    return `<article class="forma-cook-card" data-recipe-open="${r.id}" role="button" tabindex="0" aria-label="Открыть рецепт ${esc(r.title)}" style="--recipe-image:url('${r.image}')">
-      <button class="forma-cook-fav ${favoriteRecipes.has(r.id)?'is-favorite':''}" data-recipe-fav="${r.id}" aria-label="В избранное">${favoriteRecipes.has(r.id)?'♥':'♡'}</button>
-      <div class="forma-cook-overlay"><span>${r.category} · ${r.time}</span><h2>${esc(r.title||r.name||r.recipe_name||"Без названия")}</h2><b>${r.kcal} ккал</b>${r.is_premium?'<small class="forma-tag">PREMIUM</small>':''}</div>
+    const p=Number(r.p??r.protein_g??0),f=Number(r.f??r.fat_g??0),c=Number(r.c??r.carbs_g??0);
+    return `<article class="forma-cook-card" data-recipe-open="${r.id}" role="button" tabindex="0" aria-label="Открыть рецепт ${esc(r.title)}">
+      <div class="forma-cook-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url('${String(r.image||r.image_url||'').replace(/'/g,'%27')}')">
+        <button class="forma-cook-fav ${favoriteRecipes.has(r.id)?'is-favorite':''}" data-recipe-fav="${r.id}" aria-label="В избранное">${favoriteRecipes.has(r.id)?'♥':'♡'}</button>
+      </div>
+      <div class="forma-cook-info"><span>${esc(r.category||'РЕЦЕПТ')} · ${esc(r.time||r.prep_time||'')}</span><h2>${esc(r.title||r.name||r.recipe_name||"Без названия")}</h2><b>${r.kcal||0} ккал</b><small>Б ${p} · Ж ${f} · У ${c}</small>${r.is_premium?'<em class="forma-tag">PREMIUM</em>':''}</div>
     </article>`;
   }
   function recipesPage(restore=false) {
     if(!restore){recipeFilter='Все';recipeSearch='';}
-    main.innerHTML=`<section class="forma-page-intro forma-recipes-intro"><p class="eyebrow">ИДЕИ ДЛЯ ТВОЕГО СТОЛА</p><h1>Рецепты</h1><p class="muted">Вкусная еда, которая вписывается в твой день.</p>${state.isAdmin?`<button class="forma-primary" id="forma-catalog-manage" style="margin-top:12px">Управлять каталогом <span>→</span></button>`:''}</section>
+    main.innerHTML=`<section class="forma-recipes-hero"><div class="forma-recipes-brand"><span>FORMA</span><button type="button" aria-label="Избранное" data-recipe-favorites-top>♡</button></div><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ ВКУСА</p><h1>Рецепты</h1><p>Вкусно. Полезно. Для твоей цели.</p></section>
+    ${state.isAdmin?`<button class="forma-primary" id="forma-catalog-manage" style="margin:12px 0">Управлять каталогом <span>→</span></button>`:''}
     <label class="forma-recipe-search"><span>⌕</span><input id="forma-recipe-search" type="search" placeholder="Найти блюдо или ингредиент..." autocomplete="off"><button type="button" id="forma-recipe-clear" aria-label="Очистить поиск">×</button></label>
-    <div class="forma-recipe-filters" role="tablist" aria-label="Категории рецептов">${['Все','Завтраки','Обеды','Ужины','Перекусы','Десерты','Соусы и заправки'].map((x,i)=>`<button type="button" role="tab" aria-selected="${i===0}" class="${i===0?'active':''}" data-recipe-filter="${x}">${x}</button>`).join('')}</div>
-    <div class="forma-recipe-results-head"><span id="forma-recipe-count">${recipeCatalog.length} рецептов</span><span>НА КАЖДЫЙ ДЕНЬ</span></div>
+    <div class="forma-recipe-filters" role="tablist" aria-label="Категории рецептов">${['Все','Завтраки','Обеды','Ужины','Десерты','Перекусы','Соусы и заправки'].map((x,i)=>`<button type="button" role="tab" aria-selected="${i===0}" class="${i===0?'active':''}" data-recipe-filter="${x}">${x}</button>`).join('')}</div>
+    <div class="forma-recipe-results-head"><span id="forma-recipe-count">${recipeCatalog.length} рецептов</span><span>ПОДБРАНО ДЛЯ ТЕБЯ</span></div>
     <div class="forma-cook-grid" id="forma-cook-grid">${recipeCatalog.map(recipeCardHTML).join('')}</div>
-    <p class="forma-footnote forma-recipe-note">КБЖУ указано ориентировочно на одну порцию. Фактические значения зависят от продуктов и их веса.</p>`;
+    <button type="button" class="forma-recipes-favorites" data-recipe-favorites><span class="forma-favorites-mark">♡</span><span><b>Избранное</b><small>Все рецепты, которые хочется сохранить</small></span><i>→</i></button>
+    <p class="forma-footnote forma-recipe-note">КБЖУ указано ориентировочно на одну порцию.</p>`;;
     bindPage();
     const search=main.querySelector('#forma-recipe-search');
     if(restore&&recipeListReturnState){search.value=recipeListReturnState.search||'';recipeSearch=recipeListReturnState.search||'';recipeFilter=recipeListReturnState.filter||'Все';main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x.dataset.recipeFilter===recipeFilter;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();const restoreY=recipeListReturnState.scrollY||0;requestAnimationFrame(()=>window.scrollTo(0,restoreY));recipeListReturnState=null;}
     const manage=main.querySelector('#forma-catalog-manage');if(manage)manage.onclick=()=>catalogAdminPage();
+    const favorites=()=>{recipeFilter=recipeFilter==='Избранное'?'Все':'Избранное';main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x.dataset.recipeFilter===recipeFilter;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();};
+    main.querySelectorAll('[data-recipe-favorites],[data-recipe-favorites-top]').forEach(x=>x.addEventListener('click',favorites));
     search.addEventListener('input',()=>{recipeSearch=search.value.trim().toLocaleLowerCase('ru');updateRecipeGrid();});
     main.querySelector('#forma-recipe-clear').addEventListener('click',()=>{search.value='';recipeSearch='';updateRecipeGrid();search.focus();});
     main.querySelectorAll('[data-recipe-filter]').forEach(b=>b.addEventListener('click',()=>{recipeFilter=b.dataset.recipeFilter;main.querySelectorAll('[data-recipe-filter]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));});updateRecipeGrid();}));
@@ -189,7 +196,7 @@ if (app && main) {
   }
   function updateRecipeGrid() {
     const grid=main.querySelector('#forma-cook-grid');if(!grid)return;
-    const list=recipeCatalog.filter(r=>(recipeFilter==='Все'||r.category===recipeFilter)&&( !recipeSearch||[r.title,r.category,...r.ingredients.map(x=>Array.isArray(x)?x.join(' '):(x.name+' '+(x.amount||''))),...(r.flavors||[]).flatMap(v=>[v.name,...(v.ingredients||[]).map(x=>(x.name||'')+' '+(x.amount||''))])].join(' ').toLocaleLowerCase('ru').includes(recipeSearch)));
+    const list=recipeCatalog.filter(r=>(recipeFilter==='Все'||(recipeFilter==='Избранное'?favoriteRecipes.has(r.id):r.category===recipeFilter))&&( !recipeSearch||[r.title,r.category,...r.ingredients.map(x=>Array.isArray(x)?x.join(' '):(x.name+' '+(x.amount||''))),...(r.flavors||[]).flatMap(v=>[v.name,...(v.ingredients||[]).map(x=>(x.name||'')+' '+(x.amount||''))])].join(' ').toLocaleLowerCase('ru').includes(recipeSearch)));
     grid.innerHTML=list.map(recipeCardHTML).join('')||'<div class="forma-recipe-no-results"><span>⌕</span><b>Ничего не нашлось</b><p>Попробуй другое название или ингредиент.</p></div>';
     const count=main.querySelector('#forma-recipe-count');if(count)count.textContent=list.length+' '+(list.length===1?'рецепт':list.length<5?'рецепта':'рецептов');
   }
