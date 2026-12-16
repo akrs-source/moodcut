@@ -170,6 +170,7 @@ if (app && main) {
     </article>`;
   }
   function recipesPage(restore=false) {
+    app.classList.add('is-recipes');
     if(!restore){recipeFilter='Все';recipeSearch='';}
     main.innerHTML=`<section class="forma-recipes-hero"><div class="forma-recipes-brand"><span>FORMA</span><button type="button" aria-label="Избранное" data-recipe-favorites-top>♡</button></div><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ ВКУСА</p><h1>Рецепты</h1><p>Вкусно. Полезно. Для твоей цели.</p></section>
     ${state.isAdmin?`<button class="forma-primary" id="forma-catalog-manage" style="margin:12px 0">Управлять каталогом <span>→</span></button>`:''}
@@ -744,6 +745,7 @@ if (app && main) {
     return '<section class="forma-page-intro"><p class="eyebrow">ЛИЧНАЯ ПОДДЕРЖКА</p><h1>Давай разберёмся.</h1><p class="muted">Задай вопрос о питании, меню или своих результатах. Я отвечу лично.</p></section><section class="forma-card forma-support-quota"><span>'+(state.isAdmin?'ДОСТУП К ОБРАЩЕНИЯМ':'ОСТАЛОСЬ ОБРАЩЕНИЙ')+'</span><b>'+(state.isAdmin?'Безлимит':remaining)+'</b>'+(state.isAdmin?'':'<small>Лимит обновляется с продлением подписки.</small>')+(remaining===0&&!state.isAdmin?'<button class="forma-secondary" data-buy-plan="extra_question">Добавить обращение · 150 ⭐</button>':'')+'</section><section class="forma-chat-window" id="forma-chat-messages" aria-live="polite">'+supportChatMessages()+'</section><form id="forma-chat-form" class="forma-chat-form"><input name="message" maxlength="3500" placeholder="'+(remaining>0?'Напиши свой вопрос...':'Лимит обращений исчерпан')+'" autocomplete="off" required '+(remaining===0?'disabled':'')+'><button aria-label="Отправить" '+(remaining===0?'disabled':'')+'>↑</button></form><p class="forma-footnote">Переписка приватная: её видишь ты и специалист FORMA.</p>';
   }
   function render(tab) {
+    app.classList.toggle('is-recipes', tab==='recipes');
     if (supportPoll) { clearInterval(supportPoll); supportPoll = null; }
     state.tab=tab; nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
     if(tab==='home' && !state.goals) { onboarding(); return; }
