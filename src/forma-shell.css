@@ -1072,3 +1072,35 @@ body{background:linear-gradient(180deg,#eee4db 0%,#f5eee8 54%,#f2e9e1 100%)!impo
   .forma-recipes-hero{min-height:178px!important;padding:21px 15px 20px!important}
   .forma-recipes-brand>span{font-size:32px!important}
 }
+
+
+/* FORMA recipes — compact editorial header matching approved reference */
+#app.is-recipes>.topbar{display:none!important}
+#app.is-recipes>.shell{padding-top:0!important}
+#app.is-recipes .forma-recipes-hero{
+  min-height:0!important;
+  margin:0 -13px 15px!important;
+  padding:18px 18px 19px!important;
+  border-radius:0 0 23px 23px!important;
+  background:
+    radial-gradient(ellipse at 82% 18%,rgba(225,224,193,.20),transparent 36%),
+    radial-gradient(ellipse at 8% 100%,rgba(27,39,25,.23),transparent 48%),
+    linear-gradient(135deg,#65734f 0%,#4c5a40 55%,#414e38 100%)!important;
+  box-shadow:0 7px 19px rgba(48,61,39,.11)!important;
+}
+#app.is-recipes .forma-recipes-brand{margin-bottom:17px!important}
+#app.is-recipes .forma-recipes-brand>span{
+  font:400 31px/1 'Cormorant Garamond',Georgia,serif!important;
+  letter-spacing:1.35px!important;
+  color:#f7f2e9!important;
+}
+#app.is-recipes .forma-recipes-brand button{width:32px!important;height:32px!important}
+#app.is-recipes .forma-recipes-hero>.eyebrow{margin:0 0 4px!important;font-size:7px!important;letter-spacing:1.5px!important}
+#app.is-recipes .forma-recipes-hero h1{font-size:35px!important;line-height:.98!important;margin:0!important}
+#app.is-recipes .forma-recipes-hero>p:last-child{margin:5px 0 0!important;font-size:10px!important}
+#app.is-recipes .forma-recipe-search{margin-top:0!important}
+@media(max-width:380px){
+  #app.is-recipes .forma-recipes-hero{padding:17px 15px 18px!important;margin-bottom:13px!important}
+  #app.is-recipes .forma-recipes-brand>span{font-size:29px!important}
+  #app.is-recipes .forma-recipes-hero h1{font-size:33px!important}
+}
